@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prime Time Trivia</title>
+
+  <!-- Fonts & Material Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+
+  <!-- PeerJS (Serverless WebRTC Multiplayer) & QRCode.js -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b1026;
+      --surface: #141b3a;
+      --surface-elevated: #1e2854;
+      --board-blue: #060ce9;
+      --board-blue-hover: #141bff;
+      --gold: #ffcc00;
+      --gold-dim: #cfa600;
+      --text: #f5f7ff;
+      --text-muted: #a6b0d8;
+      --success: #00c853;
+      --danger: #ff3d57;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: radial-gradient(circle at top, #1b2452 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: none;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--gold); color: #111; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
+    .btn-secondary:hover:not(:disabled) { background: #29366e; }
+    .btn-success { background: var(--success); color: #08180e; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-icon {
+      padding: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+    .btn-icon:hover { background: rgba(255,255,255,0.16); }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(11, 16, 38, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand .material-icons-round { color: var(--gold); font-size: 28px; }
+    .brand h1 { font-size: 1.4rem; color: var(--gold); }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255,204,0,0.35);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .room-pill span { color: var(--gold); letter-spacing: 0.12em; }
+
+    /* Lobby View */
+    .lobby-wrap {
+      max-width: 1060px;
+      margin: 32px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 820px) {
+      .lobby-wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .qr-box {
+      background: #fff;
+      padding: 16px;
+      border-radius: 14px;
+      display: inline-flex;
+      margin: 18px auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .qr-center { text-align: center; }
+    .helper-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .warn-local {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 204, 0, 0.12);
+      border: 1px solid rgba(255, 204, 0, 0.4);
+      color: #ffe27a;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .player-list {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-elevated);
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 200, 83, 0.2);
+      color: #69f0ae;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 8px;
+    }
+    .local-add {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    input[type="text"], input[type="number"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--gold);
+    }
+
+    /* Turn Status Strip */
+    .status-strip {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .turn-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 204, 0, 0.14);
+      border: 1px solid rgba(255, 204, 0, 0.5);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      font-weight: 700;
+    }
+    .timer-bar-mini {
+      width: 110px;
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-bar-mini > div {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.2s linear;
+    }
+
+    /* Game Board */
+    .board-wrap {
+      max-width: 1280px;
+      margin: 16px auto 20px;
+      padding: 0 18px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .cat-cell {
+      background: var(--board-blue);
+      border-radius: 10px;
+      padding: 16px 8px;
+      text-align: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 76px;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3);
+    }
+    .clue-cell {
+      background: var(--board-blue);
+      border: none;
+      border-radius: 10px;
+      color: var(--gold);
+      font-family: 'Oswald', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      min-height: 88px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.32), 0 4px 12px rgba(0,0,0,0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .clue-cell:hover:not(:disabled) {
+      background: var(--board-blue-hover);
+      transform: translateY(-2px);
+    }
+    .clue-cell.used {
+      background: rgba(20, 27, 58, 0.55);
+      color: transparent;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      max-width: 1280px;
+      margin: 0 auto 32px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .score-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      border: 2px solid rgba(255,255,255,0.08);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .score-card.active-chooser {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 204, 0, 0.35);
+      transform: translateY(-2px);
+    }
+    .score-card.buzzed {
+      border-color: var(--success);
+      box-shadow: 0 0 18px rgba(0, 200, 83, 0.45);
+    }
+    .score-name {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-val {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.9rem;
+      color: var(--gold);
+      margin: 4px 0 8px;
+    }
+    .score-val.neg { color: #ff6b81; }
+    .score-adj {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .score-adj button {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Full-Screen Clue Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .clue-modal {
+      width: 100%;
+      max-width: 900px;
+      background: var(--board-blue);
+      border-radius: 24px;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      border: 3px solid rgba(255,204,0,0.55);
+    }
+    .clue-meta {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+    }
+    .clue-text {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.7rem, 4vw, 2.9rem);
+      line-height: 1.25;
+      margin: 18px 0 24px;
+      text-transform: uppercase;
+    }
+    .answer-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 16px auto;
+      max-width: 640px;
+    }
+    .answer-box .label {
+      font-size: 0.8rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .answer-box .val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .modal-progress {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+    .modal-progress > div {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.2s linear;
+    }
+    .buzz-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--success);
+      color: #062111;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* Mobile Player Controller View */
+    .mobile-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .buzzer-btn {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 8px solid rgba(255,255,255,0.25);
+      background: radial-gradient(circle at 30% 30%, #ff5c72, var(--danger));
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      margin: 26px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(255, 61, 87, 0.5);
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .buzzer-btn:active:not(:disabled) { transform: scale(0.93); }
+    .buzzer-btn:disabled {
+      background: #2f385e;
+      box-shadow: none;
+      color: #8892be;
+      cursor: not-allowed;
+    }
+    .buzzer-btn.ready {
+      background: radial-gradient(circle at 30% 30%, #34eb7a, var(--success));
+      color: #05210f;
+      box-shadow: 0 14px 36px rgba(0, 200, 83, 0.55);
+    }
+    .mobile-turn-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 204, 0, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HOST VIEW ================= -->
+  <div id="hostView">
+    <header class="topbar">
+      <div class="brand">
+        <span class="material-icons-round">quiz</span>
+        <h1>Prime Time Trivia</h1>
+      </div>
+      <div class="topbar-controls">
+        <div class="room-pill">ROOM: <span id="roomCodeText">----</span></div>
+        <button id="pauseBtn" class="btn btn-secondary hidden" onclick="togglePause()">
+          <span class="material-icons-round">pause</span>
+          <span id="pauseBtnLabel">Pause Timers</span>
+        </button>
+        <button class="btn btn-icon" title="Toggle Sound" onclick="toggleMute()">
+          <span id="muteIcon" class="material-icons-round">volume_up</span>
+        </button>
+        <button id="resetBtn" class="btn btn-secondary hidden" onclick="resetGame()">
+          <span class="material-icons-round">restart_alt</span> New Game
+        </button>
+      </div>
+    </header>
+
+    <!-- LOBBY -->
+    <section id="lobbySection" class="lobby-wrap">
+      <div class="card qr-center">
+        <h2>Scan to Join on Your Phone</h2>
+        <p class="helper-text">Point your phone camera at the QR code. You'll enter your name and get a live buzzer.</p>
+        <div class="qr-box" id="qrContainer"></div>
+        <p class="helper-text" id="joinUrlDisplay" style="word-break:break-all; font-size:0.8rem;"></p>
+        <div id="localFileWarn" class="warn-local hidden">
+          <strong>Heads up:</strong> You're viewing a local <code>file://</code> copy. Phones can't open local files via QR code. Once deployed to <strong>GitHub Pages</strong>, this QR code will automatically work from any phone.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Players (<span id="playerCount">0</span>)</h2>
+          <span class="helper-text" id="hostStatus" style="margin:0;">Connecting room…</span>
+        </div>
+
+        <ul id="lobbyPlayerList" class="player-list">
+          <li class="helper-text" id="emptyLobbyMsg">Waiting for players to scan the QR code or add locally below…</li>
+        </ul>
+
+        <div class="local-add">
+          <input type="text" id="localNameInput" placeholder="Add local player name…" maxlength="20" />
+          <button class="btn btn-secondary" onclick="addLocalPlayer()">Add</button>
+        </div>
+
+        <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+          <button id="startGameBtn" class="btn btn-primary" style="flex:1;" onclick="startGame()">
+            <span class="material-icons-round">play_arrow</span> Start Game
+          </button>
+        </div>
+        <p class="helper-text">
+          <strong>Auto-Workflow:</strong> 8s to buzz in &rarr; 10s to answer &rarr; 4s answer reveal &rarr; 15s for the round winner to pick the next clue (or it auto-selects).
+        </p>
+      </div>
+    </section>
+
+    <!-- GAME BOARD -->
+    <section id="gameSection" class="hidden">
+      <div class="status-strip">
+        <div class="turn-banner" id="turnBanner">
+          <span class="material-icons-round">stars</span>
+          <span id="turnBannerText">Select the first clue to kick off!</span>
+        </div>
+        <div class="timer-pill" id="boardTimerPill">
+          <span id="boardTimerLabel">Pick in 15s</span>
+          <div class="timer-bar-mini"><div id="boardTimerBar" style="width:100%"></div></div>
+          <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="autoSelectNextClue()">Auto-Pick</button>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div id="boardGrid" class="board"></div>
+      </div>
+
+      <div id="scoreboard" class="scoreboard"></div>
+    </section>
+  </div>
+
+  <!-- ================= CLUE MODAL ================= -->
+  <div id="clueModal" class="modal-backdrop hidden">
+    <div class="clue-modal">
+      <div class="clue-meta" id="modalMeta">CATEGORY — $200</div>
+
+      <div id="buzzIndicator" class="buzz-indicator hidden">
+        <span class="material-icons-round">bolt</span>
+        <span id="buzzedPlayerName">Player</span> BUZZED IN!
+      </div>
+
+      <div class="clue-text" id="modalClueText">Clue text goes here</div>
+
+      <div id="modalAnswerBox" class="answer-box hidden">
+        <div class="label">Correct Answer</div>
+        <div class="val" id="modalAnswerText">Answer</div>
+      </div>
+
+      <div class="modal-progress">
+        <div id="modalTimerBar" style="width:100%"></div>
+      </div>
+      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:8px;">Buzzing open: 8s</div>
+
+      <div class="modal-actions" id="modalActions">
+        <button id="btnReveal" class="btn btn-secondary" onclick="revealAnswer(false)">Reveal Answer</button>
+        <button id="btnCorrect" class="btn btn-success hidden" onclick="judgeAnswer(true)">
+          <span class="material-icons-round">check</span> Correct
+        </button>
+        <button id="btnWrong" class="btn btn-danger hidden" onclick="judgeAnswer(false)">
+          <span class="material-icons-round">close</span> Wrong
+        </button>
+        <button id="btnSkip" class="btn btn-secondary" onclick="closeClueAndContinue()">Next / Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE CONTROLLER VIEW ================= -->
+  <div id="mobileView" class="mobile-wrap hidden">
+    <div class="card" id="mobileJoinCard">
+      <div class="brand" style="justify-content:center; margin-bottom:14px;">
+        <span class="material-icons-round">quiz</span>
+        <h1>Join Game</h1>
+      </div>
+      <p class="helper-text" style="text-align:center; margin-bottom:16px;">Enter your name to join room <strong id="mobileRoomDisplay" style="color:var(--gold);"></strong>.</p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <input type="text" id="mobileNameInput" placeholder="Your name" maxlength="18" autocomplete="name" />
+        <input type="text" id="mobileRoomInput" placeholder="4-letter room code" maxlength="4" style="text-transform:uppercase;" />
+        <button class="btn btn-primary" onclick="joinRoomFromMobile()">
+          <span class="material-icons-round">login</span> Join Game
+        </button>
+        <p id="mobileJoinError" class="helper-text" style="color:var(--danger); text-align:center;"></p>
+      </div>
+    </div>
+
+    <div class="card hidden" id="mobilePlayCard" style="text-align:center;">
+      <div id="mobileTurnBanner" class="mobile-turn-banner hidden">Your turn to pick the next clue!</div>
+      <h2 id="mobilePlayerLabel">Player</h2>
+      <div class="score-val" id="mobileScore">$0</div>
+      <p id="mobileStateText" class="helper-text">Waiting for the host to start…</p>
+
+      <button id="buzzerBtn" class="buzzer-btn" onclick="sendBuzz()" disabled>WAIT</button>
+
+      <p class="helper-text" style="font-size:0.8rem;">Keep this screen open while playing.</p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TRIVIA DATA (Late 1960s – 1990s mix, no generational labels)
+    // =========================================================================
+    const GAME_DATA = [
+      {
+        title: "History",
+        clues: [
+          { value: 200, q: "In July 1969, Neil Armstrong stepped onto the Moon from this lunar module.", a: "The Eagle" },
+          { value: 400, q: "This August 1969 music festival on a New York dairy farm drew roughly 400,000 people.", a: "Woodstock" },
+          { value: 600, q: "The 1973–74 embargo by this organization caused long lines and gas shortages in the U.S.", a: "OPEC" },
+          { value: 800, q: "This 1986 space shuttle disaster led to a nearly three-year pause in NASA shuttle launches.", a: "Challenger" },
+          { value: 1000, q: "On November 9, 1989, crowds began tearing down this symbol separating East and West Germany.", a: "The Berlin Wall" }
+        ]
+      },
+      {
+        title: "Politics & World",
+        clues: [
+          { value: 200, q: "In 1974, Richard Nixon became the only U.S. president to do this following Watergate.", a: "Resign" },
+          { value: 400, q: "In 1981, Sandra Day O'Connor became the first woman appointed to this court.", a: "The U.S. Supreme Court" },
+          { value: 600, q: "This Soviet leader introduced the reforms known as glasnost and perestroika in the 1980s.", a: "Mikhail Gorbachev" },
+          { value: 800, q: "In 1990, this South African leader was released after 27 years in prison.", a: "Nelson Mandela" },
+          { value: 1000, q: "This 1993 free trade agreement linked the United States, Canada, and Mexico.", a: "NAFTA" }
+        ]
+      },
+      {
+        title: "Geography",
+        clues: [
+          { value: 200, q: "This European city was physically divided by a wall from 1961 until 1989.", a: "Berlin" },
+          { value: 400, q: "After the Soviet Union dissolved in 1991, this became the largest country by land area.", a: "Russia" },
+          { value: 600, q: "In 1997, the United Kingdom returned sovereignty over this territory to China.", a: "Hong Kong" },
+          { value: 800, q: "This country was divided into the Czech Republic and Slovakia in 1993.", a: "Czechoslovakia" },
+          { value: 1000, q: "The 1978 Camp David Accords led to peace between Egypt and this neighboring nation.", a: "Israel" }
+        ]
+      },
+      {
+        title: "Pop Culture",
+        clues: [
+          { value: 200, q: "On August 1, 1981, this cable channel debuted with 'Video Killed the Radio Star.'", a: "MTV" },
+          { value: 400, q: "This 1977 George Lucas film introduced Luke Skywalker, Leia Organa, and Darth Vader.", a: "Star Wars (A New Hope)" },
+          { value: 600, q: "This 1982 Michael Jackson album remains one of the best-selling albums of all time.", a: "Thriller" },
+          { value: 800, q: "This 1990s sitcom followed six friends hanging out at the Central Perk coffeehouse.", a: "Friends" },
+          { value: 1000, q: "The Beatles released this 1969 album whose cover shows the band walking across a crosswalk.", a: "Abbey Road" }
+        ]
+      },
+      {
+        title: "Tech & Trends",
+        clues: [
+          { value: 200, q: "Introduced by Sony in 1979, this portable cassette player popularized personal music listening.", a: "The Walkman" },
+          { value: 400, q: "This 1972 arcade game is widely credited with launching the commercial video game industry.", a: "Pong" },
+          { value: 600, q: "Nintendo launched this handheld game system in 1989, famously bundled with Tetris.", a: "The Game Boy" },
+          { value: 800, q: "This 1990s pocket-sized digital pet required owners to feed and clean up after it.", a: "Tamagotchi" },
+          { value: 1000, q: "Microsoft released this major operating system in August 1995, featuring the Start button.", a: "Windows 95" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // AUDIO (Web Audio API SFX)
+    // =========================================================================
+    let isMuted = false;
+    let audioCtx = null;
+    function beep(freq, duration = 0.14, type = 'sine', gainVal = 0.09) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = gainVal;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    function sfxBuzz() { beep(660, 0.18, 'triangle', 0.14); }
+    function sfxCorrect() { beep(523, 0.1); setTimeout(() => beep(659, 0.1), 100); setTimeout(() => beep(784, 0.22), 200); }
+    function sfxWrong() { beep(220, 0.22, 'sawtooth', 0.1); setTimeout(() => beep(165, 0.3, 'sawtooth', 0.1), 180); }
+    function sfxTick() { beep(880, 0.04, 'sine', 0.03); }
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? 'volume_off' : 'volume_up';
+    }
+
+    // =========================================================================
+    // TIMING CONSTANTS
+    // =========================================================================
+    const TIME_BUZZ = 8;       // seconds for players to buzz in
+    const TIME_ANSWER = 10;    // seconds for buzzed player to answer
+    const TIME_REVEAL = 4;     // seconds before auto-returning to board
+    const TIME_PICK = 15;      // seconds for round winner to choose next clue
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const joinParam = (params.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    const isMobileMode = Boolean(joinParam);
+
+    let roomCode = '';
+    let peer = null;
+    let connections = {}; // peerId -> DataConnection
+    let players = [];     // { id, name, score, isLocal, peerId }
+    let usedClues = new Set(); // "catIdx-clueIdx"
+    let activeChooserId = null;
+    let currentClue = null; // { catIdx, clueIdx, value, q, a, title }
+    let buzzedPlayerId = null;
+    let wrongAttempts = new Set();
+    let timerInterval = null;
+    let timeLeft = 0;
+    let timerTotal = 1;
+    let timerPhase = 'idle'; // 'pick' | 'buzz' | 'answer' | 'reveal' | 'idle'
+    let isPaused = false;
+    let gameStarted = false;
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (isMobileMode) {
+        initMobile(joinParam);
+      } else {
+        initHost();
+      }
+    });
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function initHost() {
+      roomCode = generateRoomCode();
+      document.getElementById('roomCodeText').textContent = roomCode;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const joinUrl = `${baseUrl}?join=${roomCode}`;
+      document.getElementById('joinUrlDisplay').textContent = joinUrl;
+
+      if (window.location.protocol === 'file:') {
+        document.getElementById('localFileWarn').classList.remove('hidden');
+      }
+
+      new QRCode(document.getElementById('qrContainer'), {
+        text: joinUrl,
+        width: 190,
+        height: 190,
+        colorDark: '#0b1026',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      // Setup PeerJS host
+      peer = new Peer(`ptt-${roomCode}`);
+      peer.on('open', () => {
+        document.getElementById('hostStatus').textContent = 'Room ready';
+      });
+      peer.on('error', (err) => {
+        document.getElementById('hostStatus').textContent = 'Offline / Local mode';
+        console.warn('PeerJS host error:', err);
+      });
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => handleHostMessage(conn, msg));
+        conn.on('close', () => {
+          delete connections[conn.peer];
+        });
+      });
+    }
+
+    function handleHostMessage(conn, msg) {
+      if (msg.type === 'JOIN') {
+        const cleanName = String(msg.name || 'Player').trim().slice(0, 18) || 'Player';
+        let existing = players.find(p => p.peerId === conn.peer);
+        if (!existing) {
+          existing = {
+            id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: cleanName,
+            score: 0,
+            isLocal: false,
+            peerId: conn.peer
+          };
+          players.push(existing);
+        } else {
+          existing.name = cleanName;
+        }
+        connections[conn.peer] = conn;
+        conn.send({ type: 'JOINED', player: existing });
+        renderLobbyPlayers();
+        renderScoreboard();
+        broadcastState();
+      }
+
+      if (msg.type === 'BUZZ' && timerPhase === 'buzz' && !buzzedPlayerId) {
+        const player = players.find(p => p.peerId === conn.peer);
+        if (!player || wrongAttempts.has(player.id)) return;
+        playerBuzzedIn(player.id);
+      }
+    }
+
+    function broadcastState() {
+      const statePayload = {
+        type: 'STATE',
+        gameStarted,
+        timerPhase,
+        buzzedPlayerId,
+        activeChooserId,
+        players: players.map(p => ({ id: p.id, name: p.name, score: p.score }))
+      };
+      Object.values(connections).forEach(conn => {
+        if (conn.open) conn.send(statePayload);
+      });
+    }
+
+    // =========================================================================
+    // LOBBY
+    // =========================================================================
+    function addLocalPlayer() {
+      const input = document.getElementById('localNameInput');
+      const name = input.value.trim().slice(0, 18);
+      if (!name) return;
+      players.push({
+        id: `loc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        score: 0,
+        isLocal: true,
+        peerId: null
+      });
+      input.value = '';
+      renderLobbyPlayers();
+    }
+
+    function removePlayer(id) {
+      players = players.filter(p => p.id !== id);
+      renderLobbyPlayers();
+    }
+
+    function renderLobbyPlayers() {
+      const list = document.getElementById('lobbyPlayerList');
+      document.getElementById('playerCount').textContent = players.length;
+      if (players.length === 0) {
+        list.innerHTML = `<li class="helper-text">Waiting for players to scan the QR code or add locally below…</li>`;
+        return;
+      }
+      list.innerHTML = players.map(p => `
+        <li class="player-item">
+          <div>
+            ${escapeHtml(p.name)}
+            <span class="badge">${p.isLocal ? 'Local' : 'Phone'}</span>
+          </div>
+          <button class="btn btn-icon" style="padding:4px;" onclick="removePlayer('${p.id}')">
+            <span class="material-icons-round" style="font-size:18px;">close</span>
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // GAME FLOW & BOARD
+    // =========================================================================
+    function startGame() {
+      if (players.length === 0) {
+        players.push({ id: 'loc-p1', name: 'Player 1', score: 0, isLocal: true, peerId: null });
+      }
+      gameStarted = true;
+      activeChooserId = players[0].id;
+      document.getElementById('lobbySection').classList.add('hidden');
+      document.getElementById('gameSection').classList.remove('hidden');
+      document.getElementById('pauseBtn').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+
+      renderBoard();
+      renderScoreboard();
+      enterPickPhase();
+    }
+
+    function resetGame() {
+      clearTimer();
+      usedClues.clear();
+      players.forEach(p => p.score = 0);
+      gameStarted = false;
+      currentClue = null;
+      buzzedPlayerId = null;
+      document.getElementById('clueModal').classList.add('hidden');
+      document.getElementById('gameSection').classList.add('hidden');
+      document.getElementById('lobbySection').classList.remove('hidden');
+      document.getElementById('pauseBtn').classList.add('hidden');
+      document.getElementById('resetBtn').classList.add('hidden');
+      renderLobbyPlayers();
+      broadcastState();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      let html = '';
+
+      GAME_DATA.forEach(cat => {
+        html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`;
+      });
+
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 5; col++) {
+          const clue = GAME_DATA[col].clues[row];
+          const key = `${col}-${row}`;
+          const isUsed = usedClues.has(key);
+          html += `<button class="clue-cell ${isUsed ? 'used' : ''}" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">$${clue.value}</button>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderScoreboard() {
+      const sb = document.getElementById('scoreboard');
+      sb.innerHTML = players.map(p => {
+        const isChooser = p.id === activeChooserId && timerPhase === 'pick';
+        const isBuzzed = p.id === buzzedPlayerId;
+        return `
+          <div class="score-card ${isChooser ? 'active-chooser' : ''} ${isBuzzed ? 'buzzed' : ''}">
+            <div class="score-name">${escapeHtml(p.name)} ${p.id === activeChooserId ? '★' : ''}</div>
+            <div class="score-val ${p.score < 0 ? 'neg' : ''}">${p.score < 0 ? '-$' + Math.abs(p.score) : '$' + p.score}</div>
+            <div class="score-adj">
+              <button onclick="adjustScore('${p.id}', 200)">+200</button>
+              <button onclick="adjustScore('${p.id}', -200)">-200</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adjustScore(id, delta) {
+      const p = players.find(x => x.id === id);
+      if (!p) return;
+      p.score += delta;
+      renderScoreboard();
+      broadcastState();
+    }
+
+    // =========================================================================
+    // TIMERS
+    // =========================================================================
+    function clearTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function startTimer(seconds, phase, onTick, onExpire) {
+      clearTimer();
+      timerPhase = phase;
+      timerTotal = seconds;
+      timeLeft = seconds;
+      onTick(timeLeft, timerTotal);
+      broadcastState();
+
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        timeLeft -= 0.2;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          clearTimer();
+          onTick(0, timerTotal);
+          onExpire();
+        } else {
+          if (Math.abs(timeLeft - Math.round(timeLeft)) < 0.1 && Math.round(timeLeft) <= 3 && Math.round(timeLeft) > 0) {
+            sfxTick();
+          }
+          onTick(timeLeft, timerTotal);
+        }
+      }, 200);
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume Timers' : 'Pause Timers';
+    }
+
+    function enterPickPhase() {
+      // Check if board is complete
+      if (usedClues.size >= 25) {
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        const winner = sorted[0];
+        document.getElementById('turnBannerText').textContent = `Game Over! Winner: ${winner ? winner.name + ' ($' + winner.score + ')' : 'N/A'}`;
+        document.getElementById('boardTimerPill').classList.add('hidden');
+        timerPhase = 'idle';
+        renderScoreboard();
+        broadcastState();
+        return;
+      }
+
+      document.getElementById('boardTimerPill').classList.remove('hidden');
+      const chooser = players.find(p => p.id === activeChooserId) || players[0];
+      activeChooserId = chooser.id;
+      document.getElementById('turnBannerText').textContent = `${chooser.name}'s turn to pick the next clue!`;
+      renderScoreboard();
+
+      startTimer(
+        TIME_PICK,
+        'pick',
+        (rem, tot) => {
+          document.getElementById('boardTimerLabel').textContent = `Pick in ${Math.ceil(rem)}s`;
+          document.getElementById('boardTimerBar').style.width = `${(rem / tot) * 100}%`;
+        },
+        () => autoSelectNextClue()
+      );
+    }
+
+    function autoSelectNextClue() {
+      for (let col = 0; col < 5; col++) {
+        for (let row = 0; row < 5; row++) {
+          if (!usedClues.has(`${col}-${row}`)) {
+            openClue(col, row);
+            return;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // CLUE MODAL & BUZZING
+    // =========================================================================
+    function openClue(col, row) {
+      const key = `${col}-${row}`;
+      if (usedClues.has(key)) return;
+      clearTimer();
+      usedClues.add(key);
+
+      const cat = GAME_DATA[col];
+      const clue = cat.clues[row];
+      currentClue = { col, row, value: clue.value, q: clue.q, a: clue.a, title: cat.title };
+      buzzedPlayerId = null;
+      wrongAttempts.clear();
+
+      document.getElementById('modalMeta').textContent = `${cat.title} — $${clue.value}`;
+      document.getElementById('modalClueText').textContent = clue.q;
+      document.getElementById('modalAnswerText').textContent = clue.a;
+      document.getElementById('modalAnswerBox').classList.add('hidden');
+      document.getElementById('buzzIndicator').classList.add('hidden');
+      document.getElementById('btnCorrect').classList.add('hidden');
+      document.getElementById('btnWrong').classList.add('hidden');
+      document.getElementById('btnReveal').classList.remove('hidden');
+      document.getElementById('clueModal').classList.remove('hidden');
+
+      renderBoard();
+      renderScoreboard();
+      startBuzzWindow();
+    }
+
+    function startBuzzWindow() {
+      document.getElementById('buzzIndicator').classList.add('hidden');
+      document.getElementById('btnCorrect').classList.add('hidden');
+      document.getElementById('btnWrong').classList.add('hidden');
+      document.getElementById('btnReveal').classList.remove('hidden');
+
+      startTimer(
+        TIME_BUZZ,
+        'buzz',
+        (rem, tot) => {
+          document.getElementById('modalTimerText').textContent = `Buzzing open: ${Math.ceil(rem)}s`;
+          document.getElementById('modalTimerBar').style.width = `${(rem / tot) * 100}%`;
+        },
+        () => revealAnswer(true)
+      );
+    }
+
+    function playerBuzzedIn(playerId) {
+      const p = players.find(x => x.id === playerId);
+      if (!p) return;
+      buzzedPlayerId = p.id;
+      sfxBuzz();
+
+      document.getElementById('buzzedPlayerName').textContent = p.name;
+      document.getElementById('buzzIndicator').classList.remove('hidden');
+      document.getElementById('btnCorrect').classList.remove('hidden');
+      document.getElementById('btnWrong').classList.remove('hidden');
+      document.getElementById('btnReveal').classList.add('hidden');
+      renderScoreboard();
+
+      startTimer(
+        TIME_ANSWER,
+        'answer',
+        (rem, tot) => {
+          document.getElementById('modalTimerText').textContent = `${p.name} answering: ${Math.ceil(rem)}s`;
+          document.getElementById('modalTimerBar').style.width = `${(rem / tot) * 100}%`;
+        },
+        () => judgeAnswer(false)
+      );
+    }
+
+    function judgeAnswer(isCorrect) {
+      if (!buzzedPlayerId || !currentClue) return;
+      const p = players.find(x => x.id === buzzedPlayerId);
+      if (!p) return;
+
+      if (isCorrect) {
+        sfxCorrect();
+        p.score += currentClue.value;
+        activeChooserId = p.id; // Winner picks next clue!
+        buzzedPlayerId = null;
+        renderScoreboard();
+        revealAnswer(true);
+      } else {
+        sfxWrong();
+        p.score -= currentClue.value;
+        wrongAttempts.add(p.id);
+        buzzedPlayerId = null;
+        renderScoreboard();
+
+        if (wrongAttempts.size >= players.length) {
+          revealAnswer(true);
+        } else {
+          startBuzzWindow();
+        }
+      }
+    }
+
+    function revealAnswer(autoContinue) {
+      clearTimer();
+      document.getElementById('modalAnswerBox').classList.remove('hidden');
+      document.getElementById('btnCorrect').classList.add('hidden');
+      document.getElementById('btnWrong').classList.add('hidden');
+      document.getElementById('btnReveal').classList.add('hidden');
+      document.getElementById('buzzIndicator').classList.add('hidden');
+
+      if (autoContinue) {
+        startTimer(
+          TIME_REVEAL,
+          'reveal',
+          (rem, tot) => {
+            document.getElementById('modalTimerText').textContent = `Returning to board in ${Math.ceil(rem)}s…`;
+            document.getElementById('modalTimerBar').style.width = `${(rem / tot) * 100}%`;
+          },
+          () => closeClueAndContinue()
+        );
+      } else {
+        document.getElementById('modalTimerText').textContent = 'Answer revealed';
+        document.getElementById('modalTimerBar').style.width = '0%';
+      }
+    }
+
+    function closeClueAndContinue() {
+      clearTimer();
+      buzzedPlayerId = null;
+      document.getElementById('clueModal').classList.add('hidden');
+      enterPickPhase();
+    }
+
+    // =========================================================================
+    // MOBILE CONTROLLER LOGIC
+    // =========================================================================
+    let hostConn = null;
+    let myPlayer = null;
+
+    function initMobile(prefillCode) {
+      document.getElementById('hostView').classList.add('hidden');
+      document.getElementById('mobileView').classList.remove('hidden');
+      document.getElementById('mobileRoomDisplay').textContent = prefillCode;
+      document.getElementById('mobileRoomInput').value = prefillCode;
+    }
+
+    function joinRoomFromMobile() {
+      const name = document.getElementById('mobileNameInput').value.trim();
+      const code = document.getElementById('mobileRoomInput').value.trim().toUpperCase();
+      const errEl = document.getElementById('mobileJoinError');
+
+      if (!name) {
+        errEl.textContent = 'Please enter your name.';
+        return;
+      }
+      if (code.length !== 4) {
+        errEl.textContent = 'Please enter the 4-letter room code.';
+        return;
+      }
+      errEl.textContent = 'Connecting…';
+
+      peer = new Peer();
+      peer.on('open', () => {
+        hostConn = peer.connect(`ptt-${code}`);
+        hostConn.on('open', () => {
+          hostConn.send({ type: 'JOIN', name });
+        });
+        hostConn.on('data', (msg) => handleMobileMessage(msg));
+        hostConn.on('error', () => {
+          errEl.textContent = 'Could not connect to host room.';
+        });
+      });
+      peer.on('error', () => {
+        errEl.textContent = 'Connection error. Check the room code and try again.';
+      });
+    }
+
+    function handleMobileMessage(msg) {
+      if (msg.type === 'JOINED') {
+        myPlayer = msg.player;
+        document.getElementById('mobileJoinCard').classList.add('hidden');
+        document.getElementById('mobilePlayCard').classList.remove('hidden');
+        document.getElementById('mobilePlayerLabel').textContent = myPlayer.name;
+      }
+
+      if (msg.type === 'STATE' && myPlayer) {
+        const updated = msg.players.find(p => p.id === myPlayer.id);
+        if (updated) {
+          myPlayer.score = updated.score;
+          const scEl = document.getElementById('mobileScore');
+          scEl.textContent = updated.score < 0 ? `-$${Math.abs(updated.score)}` : `$${updated.score}`;
+          scEl.classList.toggle('neg', updated.score < 0);
+        }
+
+        const btn = document.getElementById('buzzerBtn');
+        const stateText = document.getElementById('mobileStateText');
+        const turnBanner = document.getElementById('mobileTurnBanner');
+
+        turnBanner.classList.toggle('hidden', !(msg.timerPhase === 'pick' && msg.activeChooserId === myPlayer.id));
+
+        if (!msg.gameStarted) {
+          btn.disabled = true;
+          btn.classList.remove('ready');
+          btn.textContent = 'WAIT';
+          stateText.textContent = 'Connected! Waiting for host to start…';
+        } else if (msg.timerPhase === 'buzz' && !msg.buzzedPlayerId) {
+          btn.disabled = false;
+          btn.classList.add('ready');
+          btn.textContent = 'BUZZ!';
+          stateText.textContent = 'Tap now to answer!';
+        } else if (msg.buzzedPlayerId === myPlayer.id) {
+          btn.disabled = true;
+          btn.classList.add('ready');
+          btn.textContent = 'YOU!';
+          stateText.textContent = 'Give your answer out loud!';
+        } else if (msg.buzzedPlayerId) {
+          btn.disabled = true;
+          btn.classList.remove('ready');
+          btn.textContent = 'LOCKED';
+          stateText.textContent = 'Another player buzzed in…';
+        } else if (msg.timerPhase === 'pick') {
+          btn.disabled = true;
+          btn.classList.remove('ready');
+          btn.textContent = 'WAIT';
+          stateText.textContent = msg.activeChooserId === myPlayer.id
+            ? 'Tell the host which clue you want!'
+            : 'Waiting for next clue selection…';
+        } else {
+          btn.disabled = true;
+          btn.classList.remove('ready');
+          btn.textContent = 'WAIT';
+          stateText.textContent = 'Watch the main screen…';
+        }
+      }
+    }
+
+    function sendBuzz() {
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'BUZZ' });
+      }
+    }
+  </script>
+</body>
+</html>
