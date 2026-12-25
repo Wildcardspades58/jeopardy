@@ -23,7 +23,6 @@
       --board-blue: #060ce9;
       --board-blue-hover: #141bff;
       --gold: #ffcc00;
-      --gold-dim: #cfa600;
       --text: #f5f7ff;
       --text-muted: #a6b0d8;
       --success: #00c853;
@@ -99,19 +98,10 @@
       top: 0;
       z-index: 20;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand .material-icons-round { color: var(--gold); font-size: 28px; }
     .brand h1 { font-size: 1.4rem; color: var(--gold); }
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .room-pill {
       display: inline-flex;
       align-items: center;
@@ -140,7 +130,7 @@
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 26px;
+      padding: 24px;
       box-shadow: var(--shadow);
       border: 1px solid rgba(255,255,255,0.08);
     }
@@ -153,22 +143,7 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.3);
     }
     .qr-center { text-align: center; }
-    .helper-text {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.45;
-      margin-top: 8px;
-    }
-    .warn-local {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(255, 204, 0, 0.12);
-      border: 1px solid rgba(255, 204, 0, 0.4);
-      color: #ffe27a;
-      font-size: 0.85rem;
-      text-align: left;
-    }
+    .helper-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; margin-top: 8px; }
     .player-list {
       list-style: none;
       margin-top: 14px;
@@ -197,13 +172,10 @@
       text-transform: uppercase;
       margin-left: 8px;
     }
-    .local-add {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    input[type="text"], input[type="number"] {
+    .local-add { display: flex; gap: 10px; margin-top: 16px; }
+    input[type="text"] {
       flex: 1;
+      width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.18);
@@ -212,9 +184,7 @@
       font-size: 1rem;
       outline: none;
     }
-    input[type="text"]:focus, input[type="number"]:focus {
-      border-color: var(--gold);
-    }
+    input[type="text"]:focus { border-color: var(--gold); }
 
     /* Turn Status Strip */
     .status-strip {
@@ -239,39 +209,10 @@
       font-weight: 700;
       font-size: 0.95rem;
     }
-    .timer-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      font-weight: 700;
-    }
-    .timer-bar-mini {
-      width: 110px;
-      height: 8px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .timer-bar-mini > div {
-      height: 100%;
-      background: var(--gold);
-      transition: width 0.2s linear;
-    }
 
     /* Game Board */
-    .board-wrap {
-      max-width: 1280px;
-      margin: 16px auto 20px;
-      padding: 0 18px;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
+    .board-wrap { max-width: 1280px; margin: 16px auto 20px; padding: 0 18px; }
+    .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .cat-cell {
       background: var(--board-blue);
       border-radius: 10px;
@@ -303,16 +244,8 @@
       box-shadow: inset 0 -4px 0 rgba(0,0,0,0.32), 0 4px 12px rgba(0,0,0,0.28);
       transition: transform 0.12s ease, background 0.15s ease;
     }
-    .clue-cell:hover:not(:disabled) {
-      background: var(--board-blue-hover);
-      transform: translateY(-2px);
-    }
-    .clue-cell.used {
-      background: rgba(20, 27, 58, 0.55);
-      color: transparent;
-      cursor: default;
-      box-shadow: none;
-    }
+    .clue-cell:hover:not(:disabled) { background: var(--board-blue-hover); transform: translateY(-2px); }
+    .clue-cell.used { background: rgba(20, 27, 58, 0.55); color: transparent; cursor: default; box-shadow: none; }
 
     /* Scoreboard */
     .scoreboard {
@@ -340,25 +273,10 @@
       border-color: var(--success);
       box-shadow: 0 0 18px rgba(0, 200, 83, 0.45);
     }
-    .score-name {
-      font-weight: 700;
-      font-size: 1rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .score-val {
-      font-family: 'Oswald', sans-serif;
-      font-size: 1.9rem;
-      color: var(--gold);
-      margin: 4px 0 8px;
-    }
+    .score-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score-val { font-family: 'Oswald', sans-serif; font-size: 1.9rem; color: var(--gold); margin: 4px 0 8px; }
     .score-val.neg { color: #ff6b81; }
-    .score-adj {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-    }
+    .score-adj { display: flex; justify-content: center; gap: 8px; }
     .score-adj button {
       padding: 4px 10px;
       border-radius: 8px;
@@ -390,20 +308,8 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.65);
       border: 3px solid rgba(255,204,0,0.55);
     }
-    .clue-meta {
-      font-family: 'Oswald', sans-serif;
-      font-size: 1.25rem;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      margin-bottom: 18px;
-    }
-    .clue-text {
-      font-family: 'Oswald', sans-serif;
-      font-size: clamp(1.7rem, 4vw, 2.9rem);
-      line-height: 1.25;
-      margin: 18px 0 24px;
-      text-transform: uppercase;
-    }
+    .clue-meta { font-family: 'Oswald', sans-serif; font-size: 1.25rem; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 18px; }
+    .clue-text { font-family: 'Oswald', sans-serif; font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.25; margin: 18px 0 24px; text-transform: uppercase; }
     .answer-box {
       background: rgba(0, 0, 0, 0.35);
       border: 2px solid var(--gold);
@@ -412,30 +318,18 @@
       margin: 16px auto;
       max-width: 640px;
     }
-    .answer-box .label {
-      font-size: 0.8rem;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .answer-box .val {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .modal-progress {
-      width: 100%;
-      height: 10px;
-      background: rgba(255,255,255,0.2);
+    .answer-box .label { font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; }
+    .answer-box .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .submitted-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 14px;
       border-radius: 999px;
-      overflow: hidden;
-      margin: 18px 0;
+      background: rgba(255,255,255,0.16);
+      font-size: 0.95rem;
     }
-    .modal-progress > div {
-      height: 100%;
-      background: var(--gold);
-      transition: width 0.2s linear;
-    }
+    .modal-progress { width: 100%; height: 10px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; margin: 18px 0; }
+    .modal-progress > div { height: 100%; background: var(--gold); transition: width 0.2s linear; }
     .buzz-indicator {
       display: inline-flex;
       align-items: center;
@@ -448,50 +342,39 @@
       font-size: 1.15rem;
       margin-bottom: 14px;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-    }
+    .modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
-    /* Mobile Player Controller View */
+    /* Mobile Controller View */
     .mobile-wrap {
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 16px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .buzzer-btn {
-      width: 240px;
-      height: 240px;
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
       border: 8px solid rgba(255,255,255,0.25);
       background: radial-gradient(circle at 30% 30%, #ff5c72, var(--danger));
       color: #fff;
       font-family: 'Oswald', sans-serif;
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       cursor: pointer;
-      margin: 26px auto;
+      margin: 22px auto;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 14px 36px rgba(255, 61, 87, 0.5);
-      transition: transform 0.08s ease, filter 0.15s ease;
+      transition: transform 0.08s ease;
     }
     .buzzer-btn:active:not(:disabled) { transform: scale(0.93); }
-    .buzzer-btn:disabled {
-      background: #2f385e;
-      box-shadow: none;
-      color: #8892be;
-      cursor: not-allowed;
-    }
+    .buzzer-btn:disabled { background: #2f385e; box-shadow: none; color: #8892be; cursor: not-allowed; }
     .buzzer-btn.ready {
       background: radial-gradient(circle at 30% 30%, #34eb7a, var(--success));
       color: #05210f;
@@ -505,8 +388,94 @@
       color: var(--gold);
       font-weight: 700;
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
+
+    /* Mobile Category & Point Picker */
+    .mobile-picker-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      max-height: 55vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .mobile-cat-group {
+      background: var(--surface-elevated);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .mobile-cat-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    .mobile-val-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .mobile-val-btn {
+      background: var(--board-blue);
+      color: var(--gold);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 2px;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .mobile-val-btn:disabled {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.2);
+      cursor: not-allowed;
+    }
+
+    /* Mobile Answer Mode Panel */
+    .mobile-answer-panel {
+      margin-top: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mode-choice-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.16);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mode-choice-btn.double {
+      border-color: var(--gold);
+      background: rgba(255,204,0,0.12);
+    }
+    .mode-choice-btn small { color: var(--text-muted); font-weight: 400; font-size: 0.82rem; }
+    .mc-option-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: var(--board-blue);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mc-option-btn:hover { background: var(--board-blue-hover); }
   </style>
 </head>
 <body>
@@ -537,12 +506,9 @@
     <section id="lobbySection" class="lobby-wrap">
       <div class="card qr-center">
         <h2>Scan to Join on Your Phone</h2>
-        <p class="helper-text">Point your phone camera at the QR code. You'll enter your name and get a live buzzer.</p>
+        <p class="helper-text">Scan the QR code to enter your name, pick categories directly from your phone, and buzz in.</p>
         <div class="qr-box" id="qrContainer"></div>
         <p class="helper-text" id="joinUrlDisplay" style="word-break:break-all; font-size:0.8rem;"></p>
-        <div id="localFileWarn" class="warn-local hidden">
-          <strong>Heads up:</strong> You're viewing a local <code>file://</code> copy. Phones can't open local files via QR code. Once deployed to <strong>GitHub Pages</strong>, this QR code will automatically work from any phone.
-        </div>
       </div>
 
       <div class="card">
@@ -552,7 +518,7 @@
         </div>
 
         <ul id="lobbyPlayerList" class="player-list">
-          <li class="helper-text" id="emptyLobbyMsg">Waiting for players to scan the QR code or add locally below…</li>
+          <li class="helper-text">Waiting for players to scan the QR code or add locally below…</li>
         </ul>
 
         <div class="local-add">
@@ -560,13 +526,13 @@
           <button class="btn btn-secondary" onclick="addLocalPlayer()">Add</button>
         </div>
 
-        <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
-          <button id="startGameBtn" class="btn btn-primary" style="flex:1;" onclick="startGame()">
+        <div style="margin-top:22px;">
+          <button id="startGameBtn" class="btn btn-primary" style="width:100%;" onclick="startGame()">
             <span class="material-icons-round">play_arrow</span> Start Game
           </button>
         </div>
         <p class="helper-text">
-          <strong>Auto-Workflow:</strong> 8s to buzz in &rarr; 10s to answer &rarr; 4s answer reveal &rarr; 15s for the round winner to pick the next clue (or it auto-selects).
+          <strong>Relaxed Workflow:</strong> No timer for picking categories &rarr; <strong>20s</strong> to read &amp; buzz &rarr; <strong>30s</strong> to answer (Type for <strong>2×</strong> or Multiple Choice for <strong>1×</strong>) &rarr; <strong>6s</strong> reveal.
         </p>
       </div>
     </section>
@@ -576,13 +542,9 @@
       <div class="status-strip">
         <div class="turn-banner" id="turnBanner">
           <span class="material-icons-round">stars</span>
-          <span id="turnBannerText">Select the first clue to kick off!</span>
+          <span id="turnBannerText">Waiting for player to select a clue…</span>
         </div>
-        <div class="timer-pill" id="boardTimerPill">
-          <span id="boardTimerLabel">Pick in 15s</span>
-          <div class="timer-bar-mini"><div id="boardTimerBar" style="width:100%"></div></div>
-          <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="autoSelectNextClue()">Auto-Pick</button>
-        </div>
+        <span class="helper-text" style="margin:0;">No timer — pick from phone or click board</span>
       </div>
 
       <div class="board-wrap">
@@ -605,6 +567,8 @@
 
       <div class="clue-text" id="modalClueText">Clue text goes here</div>
 
+      <div id="modalSubmittedInfo" class="submitted-pill hidden"></div>
+
       <div id="modalAnswerBox" class="answer-box hidden">
         <div class="label">Correct Answer</div>
         <div class="val" id="modalAnswerText">Answer</div>
@@ -613,15 +577,15 @@
       <div class="modal-progress">
         <div id="modalTimerBar" style="width:100%"></div>
       </div>
-      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:8px;">Buzzing open: 8s</div>
+      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:8px;">Buzzing open: 20s</div>
 
-      <div class="modal-actions" id="modalActions">
+      <div class="modal-actions">
         <button id="btnReveal" class="btn btn-secondary" onclick="revealAnswer(false)">Reveal Answer</button>
         <button id="btnCorrect" class="btn btn-success hidden" onclick="judgeAnswer(true)">
-          <span class="material-icons-round">check</span> Correct
+          <span class="material-icons-round">check</span> Override: Correct
         </button>
         <button id="btnWrong" class="btn btn-danger hidden" onclick="judgeAnswer(false)">
-          <span class="material-icons-round">close</span> Wrong
+          <span class="material-icons-round">close</span> Override: Wrong
         </button>
         <button id="btnSkip" class="btn btn-secondary" onclick="closeClueAndContinue()">Next / Close</button>
       </div>
@@ -630,6 +594,7 @@
 
   <!-- ================= MOBILE CONTROLLER VIEW ================= -->
   <div id="mobileView" class="mobile-wrap hidden">
+    <!-- Join Card -->
     <div class="card" id="mobileJoinCard">
       <div class="brand" style="justify-content:center; margin-bottom:14px;">
         <span class="material-icons-round">quiz</span>
@@ -646,71 +611,115 @@
       </div>
     </div>
 
+    <!-- Play Card -->
     <div class="card hidden" id="mobilePlayCard" style="text-align:center;">
-      <div id="mobileTurnBanner" class="mobile-turn-banner hidden">Your turn to pick the next clue!</div>
+      <div id="mobileTurnBanner" class="mobile-turn-banner hidden">Your turn! Pick a category &amp; amount:</div>
       <h2 id="mobilePlayerLabel">Player</h2>
       <div class="score-val" id="mobileScore">$0</div>
       <p id="mobileStateText" class="helper-text">Waiting for the host to start…</p>
 
+      <!-- 1. Category/Points Picker (No Timer) -->
+      <div id="mobilePickerContainer" class="mobile-picker-grid hidden"></div>
+
+      <!-- 2. Buzzer Button -->
       <button id="buzzerBtn" class="buzzer-btn" onclick="sendBuzz()" disabled>WAIT</button>
 
-      <p class="helper-text" style="font-size:0.8rem;">Keep this screen open while playing.</p>
+      <!-- 3. First-to-Buzz Choice: Type (2x) or Multiple Choice (1x) -->
+      <div id="mobileAnswerChoicePanel" class="mobile-answer-panel hidden">
+        <button class="mode-choice-btn double" onclick="chooseAnswerMode('type')">
+          <span>⌨️ Type Answer (DOUBLE POINTS!)</span>
+          <small id="doublePointsHint">Worth $400</small>
+        </button>
+        <button class="mode-choice-btn" onclick="chooseAnswerMode('mc')">
+          <span>📝 Multiple Choice (Standard Points)</span>
+          <small id="standardPointsHint">Worth $200</small>
+        </button>
+      </div>
+
+      <!-- 4. Typed Answer Input -->
+      <div id="mobileTypePanel" class="mobile-answer-panel hidden">
+        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Type your answer for DOUBLE POINTS:</p>
+        <input type="text" id="mobileTypedAnswer" placeholder="Type answer here…" autocomplete="off" />
+        <button class="btn btn-primary" style="width:100%;" onclick="submitTypedAnswer()">Submit Answer</button>
+      </div>
+
+      <!-- 5. Multiple Choice Options -->
+      <div id="mobileMcPanel" class="mobile-answer-panel hidden">
+        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Pick the correct answer:</p>
+        <div id="mobileMcOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <p id="mobileFeedback" class="helper-text" style="font-weight:700; margin-top:12px;"></p>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // TRIVIA DATA (Late 1960s – 1990s mix, no generational labels)
+    // PEERJS CONFIG (Explicit STUN servers for reliable phone/Wi-Fi handshake)
+    // =========================================================================
+    const PEER_CONFIG = {
+      debug: 2,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // TRIVIA DATA (With Multiple Choice options for every clue)
     // =========================================================================
     const GAME_DATA = [
       {
         title: "History",
         clues: [
-          { value: 200, q: "In July 1969, Neil Armstrong stepped onto the Moon from this lunar module.", a: "The Eagle" },
-          { value: 400, q: "This August 1969 music festival on a New York dairy farm drew roughly 400,000 people.", a: "Woodstock" },
-          { value: 600, q: "The 1973–74 embargo by this organization caused long lines and gas shortages in the U.S.", a: "OPEC" },
-          { value: 800, q: "This 1986 space shuttle disaster led to a nearly three-year pause in NASA shuttle launches.", a: "Challenger" },
-          { value: 1000, q: "On November 9, 1989, crowds began tearing down this symbol separating East and West Germany.", a: "The Berlin Wall" }
+          { value: 200, q: "In July 1969, Neil Armstrong stepped onto the Moon from this lunar module.", a: "The Eagle", choices: ["The Eagle", "Columbia", "Apollo 1", "Challenger"] },
+          { value: 400, q: "This August 1969 music festival on a New York dairy farm drew roughly 400,000 people.", a: "Woodstock", choices: ["Woodstock", "Altamont", "Monterey Pop", "Live Aid"] },
+          { value: 600, q: "The 1973–74 embargo by this organization caused long lines and gas shortages in the U.S.", a: "OPEC", choices: ["OPEC", "NATO", "ASEAN", "WTO"] },
+          { value: 800, q: "This 1986 space shuttle disaster led to a nearly three-year pause in NASA shuttle launches.", a: "Challenger", choices: ["Challenger", "Columbia", "Discovery", "Endeavour"] },
+          { value: 1000, q: "On November 9, 1989, crowds began tearing down this symbol separating East and West Germany.", a: "The Berlin Wall", choices: ["The Berlin Wall", "Checkpoint Charlie", "The Iron Curtain", "Brandenburg Gate"] }
         ]
       },
       {
         title: "Politics & World",
         clues: [
-          { value: 200, q: "In 1974, Richard Nixon became the only U.S. president to do this following Watergate.", a: "Resign" },
-          { value: 400, q: "In 1981, Sandra Day O'Connor became the first woman appointed to this court.", a: "The U.S. Supreme Court" },
-          { value: 600, q: "This Soviet leader introduced the reforms known as glasnost and perestroika in the 1980s.", a: "Mikhail Gorbachev" },
-          { value: 800, q: "In 1990, this South African leader was released after 27 years in prison.", a: "Nelson Mandela" },
-          { value: 1000, q: "This 1993 free trade agreement linked the United States, Canada, and Mexico.", a: "NAFTA" }
+          { value: 200, q: "In 1974, Richard Nixon became the only U.S. president to do this following Watergate.", a: "Resign", choices: ["Resign", "Be Impeached", "Retire Mid-Term", "Switch Parties"] },
+          { value: 400, q: "In 1981, Sandra Day O'Connor became the first woman appointed to this court.", a: "The U.S. Supreme Court", choices: ["The U.S. Supreme Court", "International Court of Justice", "D.C. Circuit Court", "9th Circuit Court"] },
+          { value: 600, q: "This Soviet leader introduced the reforms known as glasnost and perestroika in the 1980s.", a: "Mikhail Gorbachev", choices: ["Mikhail Gorbachev", "Leonid Brezhnev", "Nikita Khrushchev", "Boris Yeltsin"] },
+          { value: 800, q: "In 1990, this South African leader was released after 27 years in prison.", a: "Nelson Mandela", choices: ["Nelson Mandela", "Desmond Tutu", "F.W. de Klerk", "Thabo Mbeki"] },
+          { value: 1000, q: "This 1993 free trade agreement linked the United States, Canada, and Mexico.", a: "NAFTA", choices: ["NAFTA", "GATT", "EU Treaty", "TPP"] }
         ]
       },
       {
         title: "Geography",
         clues: [
-          { value: 200, q: "This European city was physically divided by a wall from 1961 until 1989.", a: "Berlin" },
-          { value: 400, q: "After the Soviet Union dissolved in 1991, this became the largest country by land area.", a: "Russia" },
-          { value: 600, q: "In 1997, the United Kingdom returned sovereignty over this territory to China.", a: "Hong Kong" },
-          { value: 800, q: "This country was divided into the Czech Republic and Slovakia in 1993.", a: "Czechoslovakia" },
-          { value: 1000, q: "The 1978 Camp David Accords led to peace between Egypt and this neighboring nation.", a: "Israel" }
+          { value: 200, q: "This European city was physically divided by a wall from 1961 until 1989.", a: "Berlin", choices: ["Berlin", "Prague", "Vienna", "Warsaw"] },
+          { value: 400, q: "After the Soviet Union dissolved in 1991, this became the largest country by land area.", a: "Russia", choices: ["Russia", "Kazakhstan", "Ukraine", "Canada"] },
+          { value: 600, q: "In 1997, the United Kingdom returned sovereignty over this territory to China.", a: "Hong Kong", choices: ["Hong Kong", "Macau", "Taiwan", "Singapore"] },
+          { value: 800, q: "This country was divided into the Czech Republic and Slovakia in 1993.", a: "Czechoslovakia", choices: ["Czechoslovakia", "Yugoslavia", "East Germany", "Romania"] },
+          { value: 1000, q: "The 1978 Camp David Accords led to peace between Egypt and this neighboring nation.", a: "Israel", choices: ["Israel", "Jordan", "Syria", "Lebanon"] }
         ]
       },
       {
         title: "Pop Culture",
         clues: [
-          { value: 200, q: "On August 1, 1981, this cable channel debuted with 'Video Killed the Radio Star.'", a: "MTV" },
-          { value: 400, q: "This 1977 George Lucas film introduced Luke Skywalker, Leia Organa, and Darth Vader.", a: "Star Wars (A New Hope)" },
-          { value: 600, q: "This 1982 Michael Jackson album remains one of the best-selling albums of all time.", a: "Thriller" },
-          { value: 800, q: "This 1990s sitcom followed six friends hanging out at the Central Perk coffeehouse.", a: "Friends" },
-          { value: 1000, q: "The Beatles released this 1969 album whose cover shows the band walking across a crosswalk.", a: "Abbey Road" }
+          { value: 200, q: "On August 1, 1981, this cable channel debuted with 'Video Killed the Radio Star.'", a: "MTV", choices: ["MTV", "VH1", "HBO", "CNN"] },
+          { value: 400, q: "This 1977 George Lucas film introduced Luke Skywalker, Leia Organa, and Darth Vader.", a: "Star Wars", choices: ["Star Wars", "Close Encounters", "Flash Gordon", "Blade Runner"] },
+          { value: 600, q: "This 1982 Michael Jackson album remains one of the best-selling albums of all time.", a: "Thriller", choices: ["Thriller", "Bad", "Off the Wall", "Dangerous"] },
+          { value: 800, q: "This 1990s sitcom followed six friends hanging out at the Central Perk coffeehouse.", a: "Friends", choices: ["Friends", "Seinfeld", "Frasier", "Cheers"] },
+          { value: 1000, q: "The Beatles released this 1969 album whose cover shows the band walking across a crosswalk.", a: "Abbey Road", choices: ["Abbey Road", "Let It Be", "Sgt. Pepper", "Revolver"] }
         ]
       },
       {
         title: "Tech & Trends",
         clues: [
-          { value: 200, q: "Introduced by Sony in 1979, this portable cassette player popularized personal music listening.", a: "The Walkman" },
-          { value: 400, q: "This 1972 arcade game is widely credited with launching the commercial video game industry.", a: "Pong" },
-          { value: 600, q: "Nintendo launched this handheld game system in 1989, famously bundled with Tetris.", a: "The Game Boy" },
-          { value: 800, q: "This 1990s pocket-sized digital pet required owners to feed and clean up after it.", a: "Tamagotchi" },
-          { value: 1000, q: "Microsoft released this major operating system in August 1995, featuring the Start button.", a: "Windows 95" }
+          { value: 200, q: "Introduced by Sony in 1979, this portable cassette player popularized personal music listening.", a: "The Walkman", choices: ["The Walkman", "The Discman", "The Boombox", "The iPod"] },
+          { value: 400, q: "This 1972 arcade game is widely credited with launching the commercial video game industry.", a: "Pong", choices: ["Pong", "Space Invaders", "Pac-Man", "Asteroids"] },
+          { value: 600, q: "Nintendo launched this handheld game system in 1989, famously bundled with Tetris.", a: "The Game Boy", choices: ["The Game Boy", "Game Gear", "Atari Lynx", "Nintendo DS"] },
+          { value: 800, q: "This 1990s pocket-sized digital pet required owners to feed and clean up after it.", a: "Tamagotchi", choices: ["Tamagotchi", "Furby", "Beanie Baby", "NeoPet"] },
+          { value: 1000, q: "Microsoft released this major operating system in August 1995, featuring the Start button.", a: "Windows 95", choices: ["Windows 95", "Windows 3.1", "Windows NT", "Windows 98"] }
         ]
       }
     ];
@@ -738,19 +747,18 @@
     function sfxBuzz() { beep(660, 0.18, 'triangle', 0.14); }
     function sfxCorrect() { beep(523, 0.1); setTimeout(() => beep(659, 0.1), 100); setTimeout(() => beep(784, 0.22), 200); }
     function sfxWrong() { beep(220, 0.22, 'sawtooth', 0.1); setTimeout(() => beep(165, 0.3, 'sawtooth', 0.1), 180); }
-    function sfxTick() { beep(880, 0.04, 'sine', 0.03); }
     function toggleMute() {
       isMuted = !isMuted;
       document.getElementById('muteIcon').textContent = isMuted ? 'volume_off' : 'volume_up';
     }
 
     // =========================================================================
-    // TIMING CONSTANTS
+    // TIMING CONSTANTS (Relaxed, playable pace)
     // =========================================================================
-    const TIME_BUZZ = 8;       // seconds for players to buzz in
-    const TIME_ANSWER = 10;    // seconds for buzzed player to answer
-    const TIME_REVEAL = 4;     // seconds before auto-returning to board
-    const TIME_PICK = 15;      // seconds for round winner to choose next clue
+    const TIME_BUZZ = 20;     // 20s to read clue and buzz in
+    const TIME_ANSWER = 30;   // 30s to choose mode + submit answer
+    const TIME_REVEAL = 6;    // 6s pause on reveal before returning to board
+    // Note: Category/point selection has NO timer!
 
     // =========================================================================
     // STATE
@@ -761,11 +769,12 @@
 
     let roomCode = '';
     let peer = null;
-    let connections = {}; // peerId -> DataConnection
-    let players = [];     // { id, name, score, isLocal, peerId }
-    let usedClues = new Set(); // "catIdx-clueIdx"
+    let connections = {};
+    let players = [];
+    let usedClues = new Set();
     let activeChooserId = null;
-    let currentClue = null; // { catIdx, clueIdx, value, q, a, title }
+    let currentClue = null;
+    let currentMultiplier = 1; // 2 if player chose typed answer, 1 if multiple choice
     let buzzedPlayerId = null;
     let wrongAttempts = new Set();
     let timerInterval = null;
@@ -774,6 +783,28 @@
     let timerPhase = 'idle'; // 'pick' | 'buzz' | 'answer' | 'reveal' | 'idle'
     let isPaused = false;
     let gameStarted = false;
+
+    // Helper for flexible typed answer matching
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/^(the|a|an)\s+/i, '')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
 
     // =========================================================================
     // INIT
@@ -801,10 +832,6 @@
       const joinUrl = `${baseUrl}?join=${roomCode}`;
       document.getElementById('joinUrlDisplay').textContent = joinUrl;
 
-      if (window.location.protocol === 'file:') {
-        document.getElementById('localFileWarn').classList.remove('hidden');
-      }
-
       new QRCode(document.getElementById('qrContainer'), {
         text: joinUrl,
         width: 190,
@@ -814,20 +841,16 @@
         correctLevel: QRCode.CorrectLevel.M
       });
 
-      // Setup PeerJS host
-      peer = new Peer(`ptt-${roomCode}`);
+      peer = new Peer(`ptt-${roomCode}`, PEER_CONFIG);
       peer.on('open', () => {
         document.getElementById('hostStatus').textContent = 'Room ready';
       });
       peer.on('error', (err) => {
-        document.getElementById('hostStatus').textContent = 'Offline / Local mode';
-        console.warn('PeerJS host error:', err);
+        document.getElementById('hostStatus').textContent = `Error: ${err.type || 'offline'}`;
       });
       peer.on('connection', (conn) => {
         conn.on('data', (msg) => handleHostMessage(conn, msg));
-        conn.on('close', () => {
-          delete connections[conn.peer];
-        });
+        conn.on('close', () => { delete connections[conn.peer]; });
       });
     }
 
@@ -854,10 +877,31 @@
         broadcastState();
       }
 
+      if (msg.type === 'SELECT_CLUE' && timerPhase === 'pick') {
+        const player = players.find(p => p.peerId === conn.peer);
+        if (!player || player.id !== activeChooserId) return;
+        openClue(msg.col, msg.row);
+      }
+
       if (msg.type === 'BUZZ' && timerPhase === 'buzz' && !buzzedPlayerId) {
         const player = players.find(p => p.peerId === conn.peer);
         if (!player || wrongAttempts.has(player.id)) return;
         playerBuzzedIn(player.id);
+      }
+
+      if (msg.type === 'SUBMIT_ANSWER' && timerPhase === 'answer' && buzzedPlayerId) {
+        const player = players.find(p => p.peerId === conn.peer);
+        if (!player || player.id !== buzzedPlayerId || !currentClue) return;
+
+        currentMultiplier = msg.mode === 'type' ? 2 : 1;
+        const rawAns = String(msg.answer || '').trim();
+        const isCorrect = normalizeText(rawAns) === normalizeText(currentClue.a);
+
+        const pill = document.getElementById('modalSubmittedInfo');
+        pill.textContent = `${player.name} (${msg.mode === 'type' ? 'Typed • 2×' : 'Multiple Choice • 1×'}) answered: "${rawAns || '(blank)'}"`;
+        pill.classList.remove('hidden');
+
+        judgeAnswer(isCorrect);
       }
     }
 
@@ -868,6 +912,12 @@
         timerPhase,
         buzzedPlayerId,
         activeChooserId,
+        usedClues: Array.from(usedClues),
+        currentClue: currentClue ? {
+          title: currentClue.title,
+          value: currentClue.value,
+          choices: currentClue.choices
+        } : null,
         players: players.map(p => ({ id: p.id, name: p.name, score: p.score }))
       };
       Object.values(connections).forEach(conn => {
@@ -907,19 +957,12 @@
       }
       list.innerHTML = players.map(p => `
         <li class="player-item">
-          <div>
-            ${escapeHtml(p.name)}
-            <span class="badge">${p.isLocal ? 'Local' : 'Phone'}</span>
-          </div>
+          <div>${escapeHtml(p.name)} <span class="badge">${p.isLocal ? 'Local' : 'Phone'}</span></div>
           <button class="btn btn-icon" style="padding:4px;" onclick="removePlayer('${p.id}')">
             <span class="material-icons-round" style="font-size:18px;">close</span>
           </button>
         </li>
       `).join('');
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     // =========================================================================
@@ -960,16 +1003,11 @@
     function renderBoard() {
       const grid = document.getElementById('boardGrid');
       let html = '';
-
-      GAME_DATA.forEach(cat => {
-        html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`;
-      });
-
+      GAME_DATA.forEach(cat => { html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`; });
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
           const clue = GAME_DATA[col].clues[row];
-          const key = `${col}-${row}`;
-          const isUsed = usedClues.has(key);
+          const isUsed = usedClues.has(`${col}-${row}`);
           html += `<button class="clue-cell ${isUsed ? 'used' : ''}" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">$${clue.value}</button>`;
         }
       }
@@ -1027,9 +1065,6 @@
           onTick(0, timerTotal);
           onExpire();
         } else {
-          if (Math.abs(timeLeft - Math.round(timeLeft)) < 0.1 && Math.round(timeLeft) <= 3 && Math.round(timeLeft) > 0) {
-            sfxTick();
-          }
           onTick(timeLeft, timerTotal);
         }
       }, 200);
@@ -1040,45 +1075,25 @@
       document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume Timers' : 'Pause Timers';
     }
 
+    // UNTIMED category/point selection
     function enterPickPhase() {
-      // Check if board is complete
+      clearTimer();
       if (usedClues.size >= 25) {
         const sorted = [...players].sort((a, b) => b.score - a.score);
         const winner = sorted[0];
         document.getElementById('turnBannerText').textContent = `Game Over! Winner: ${winner ? winner.name + ' ($' + winner.score + ')' : 'N/A'}`;
-        document.getElementById('boardTimerPill').classList.add('hidden');
         timerPhase = 'idle';
         renderScoreboard();
         broadcastState();
         return;
       }
 
-      document.getElementById('boardTimerPill').classList.remove('hidden');
+      timerPhase = 'pick';
       const chooser = players.find(p => p.id === activeChooserId) || players[0];
       activeChooserId = chooser.id;
-      document.getElementById('turnBannerText').textContent = `${chooser.name}'s turn to pick the next clue!`;
+      document.getElementById('turnBannerText').textContent = `${chooser.name}'s turn — select a clue from your phone!`;
       renderScoreboard();
-
-      startTimer(
-        TIME_PICK,
-        'pick',
-        (rem, tot) => {
-          document.getElementById('boardTimerLabel').textContent = `Pick in ${Math.ceil(rem)}s`;
-          document.getElementById('boardTimerBar').style.width = `${(rem / tot) * 100}%`;
-        },
-        () => autoSelectNextClue()
-      );
-    }
-
-    function autoSelectNextClue() {
-      for (let col = 0; col < 5; col++) {
-        for (let row = 0; row < 5; row++) {
-          if (!usedClues.has(`${col}-${row}`)) {
-            openClue(col, row);
-            return;
-          }
-        }
-      }
+      broadcastState();
     }
 
     // =========================================================================
@@ -1092,14 +1107,20 @@
 
       const cat = GAME_DATA[col];
       const clue = cat.clues[row];
-      currentClue = { col, row, value: clue.value, q: clue.q, a: clue.a, title: cat.title };
+      currentClue = {
+        col, row, value: clue.value, q: clue.q, a: clue.a,
+        title: cat.title,
+        choices: shuffle(clue.choices)
+      };
+      currentMultiplier = 1;
       buzzedPlayerId = null;
       wrongAttempts.clear();
 
-      document.getElementById('modalMeta').textContent = `${cat.title} — $${clue.value}`;
+      document.getElementById('modalMeta').textContent = `${cat.title} — $${clue.value} (Type for $${clue.value * 2}!)`;
       document.getElementById('modalClueText').textContent = clue.q;
       document.getElementById('modalAnswerText').textContent = clue.a;
       document.getElementById('modalAnswerBox').classList.add('hidden');
+      document.getElementById('modalSubmittedInfo').classList.add('hidden');
       document.getElementById('buzzIndicator').classList.add('hidden');
       document.getElementById('btnCorrect').classList.add('hidden');
       document.getElementById('btnWrong').classList.add('hidden');
@@ -1112,6 +1133,7 @@
     }
 
     function startBuzzWindow() {
+      currentMultiplier = 1;
       document.getElementById('buzzIndicator').classList.add('hidden');
       document.getElementById('btnCorrect').classList.add('hidden');
       document.getElementById('btnWrong').classList.add('hidden');
@@ -1157,16 +1179,18 @@
       const p = players.find(x => x.id === buzzedPlayerId);
       if (!p) return;
 
+      const points = currentClue.value * currentMultiplier;
+
       if (isCorrect) {
         sfxCorrect();
-        p.score += currentClue.value;
+        p.score += points;
         activeChooserId = p.id; // Winner picks next clue!
         buzzedPlayerId = null;
         renderScoreboard();
         revealAnswer(true);
       } else {
         sfxWrong();
-        p.score -= currentClue.value;
+        p.score -= currentClue.value; // Deduct base value on wrong answer
         wrongAttempts.add(p.id);
         buzzedPlayerId = null;
         renderScoreboard();
@@ -1215,6 +1239,8 @@
     // =========================================================================
     let hostConn = null;
     let myPlayer = null;
+    let latestState = null;
+    let activeAnswerMode = null; // null | 'type' | 'mc'
 
     function initMobile(prefillCode) {
       document.getElementById('hostView').classList.add('hidden');
@@ -1228,30 +1254,18 @@
       const code = document.getElementById('mobileRoomInput').value.trim().toUpperCase();
       const errEl = document.getElementById('mobileJoinError');
 
-      if (!name) {
-        errEl.textContent = 'Please enter your name.';
-        return;
-      }
-      if (code.length !== 4) {
-        errEl.textContent = 'Please enter the 4-letter room code.';
-        return;
-      }
+      if (!name) { errEl.textContent = 'Please enter your name.'; return; }
+      if (code.length !== 4) { errEl.textContent = 'Please enter the 4-letter room code.'; return; }
       errEl.textContent = 'Connecting…';
 
-      peer = new Peer();
+      peer = new Peer(PEER_CONFIG);
       peer.on('open', () => {
-        hostConn = peer.connect(`ptt-${code}`);
-        hostConn.on('open', () => {
-          hostConn.send({ type: 'JOIN', name });
-        });
+        hostConn = peer.connect(`ptt-${code}`, { reliable: true });
+        hostConn.on('open', () => { hostConn.send({ type: 'JOIN', name }); });
         hostConn.on('data', (msg) => handleMobileMessage(msg));
-        hostConn.on('error', () => {
-          errEl.textContent = 'Could not connect to host room.';
-        });
+        hostConn.on('error', (err) => { errEl.textContent = `Conn error: ${err.type || err.message}`; });
       });
-      peer.on('error', () => {
-        errEl.textContent = 'Connection error. Check the room code and try again.';
-      });
+      peer.on('error', (err) => { errEl.textContent = `Peer error: ${err.type || err.message}`; });
     }
 
     function handleMobileMessage(msg) {
@@ -1263,6 +1277,7 @@
       }
 
       if (msg.type === 'STATE' && myPlayer) {
+        latestState = msg;
         const updated = msg.players.find(p => p.id === myPlayer.id);
         if (updated) {
           myPlayer.score = updated.score;
@@ -1274,10 +1289,34 @@
         const btn = document.getElementById('buzzerBtn');
         const stateText = document.getElementById('mobileStateText');
         const turnBanner = document.getElementById('mobileTurnBanner');
+        const pickerEl = document.getElementById('mobilePickerContainer');
+        const choicePanel = document.getElementById('mobileAnswerChoicePanel');
+        const typePanel = document.getElementById('mobileTypePanel');
+        const mcPanel = document.getElementById('mobileMcPanel');
+        const feedback = document.getElementById('mobileFeedback');
 
-        turnBanner.classList.toggle('hidden', !(msg.timerPhase === 'pick' && msg.activeChooserId === myPlayer.id));
+        const isMyTurnToPick = msg.timerPhase === 'pick' && msg.activeChooserId === myPlayer.id;
+        const iBuzzedFirst = msg.timerPhase === 'answer' && msg.buzzedPlayerId === myPlayer.id;
 
-        if (!msg.gameStarted) {
+        if (!iBuzzedFirst) activeAnswerMode = null;
+
+        turnBanner.classList.toggle('hidden', !isMyTurnToPick);
+        pickerEl.classList.toggle('hidden', !isMyTurnToPick);
+        btn.classList.toggle('hidden', isMyTurnToPick || iBuzzedFirst);
+        choicePanel.classList.toggle('hidden', !(iBuzzedFirst && !activeAnswerMode));
+        typePanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'type'));
+        mcPanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'mc'));
+
+        if (isMyTurnToPick) {
+          feedback.textContent = '';
+          stateText.textContent = 'Tap any available dollar amount below:';
+          renderMobilePicker(msg.usedClues || []);
+        } else if (iBuzzedFirst && msg.currentClue) {
+          feedback.textContent = '';
+          document.getElementById('doublePointsHint').textContent = `Worth $${msg.currentClue.value * 2}`;
+          document.getElementById('standardPointsHint').textContent = `Worth $${msg.currentClue.value}`;
+          stateText.textContent = 'You buzzed in first! Choose how to answer:';
+        } else if (!msg.gameStarted) {
           btn.disabled = true;
           btn.classList.remove('ready');
           btn.textContent = 'WAIT';
@@ -1286,24 +1325,17 @@
           btn.disabled = false;
           btn.classList.add('ready');
           btn.textContent = 'BUZZ!';
-          stateText.textContent = 'Tap now to answer!';
-        } else if (msg.buzzedPlayerId === myPlayer.id) {
-          btn.disabled = true;
-          btn.classList.add('ready');
-          btn.textContent = 'YOU!';
-          stateText.textContent = 'Give your answer out loud!';
-        } else if (msg.buzzedPlayerId) {
+          stateText.textContent = 'Read the clue on the TV and tap to buzz!';
+        } else if (msg.buzzedPlayerId && msg.buzzedPlayerId !== myPlayer.id) {
           btn.disabled = true;
           btn.classList.remove('ready');
           btn.textContent = 'LOCKED';
-          stateText.textContent = 'Another player buzzed in…';
+          stateText.textContent = 'Another player buzzed in first…';
         } else if (msg.timerPhase === 'pick') {
           btn.disabled = true;
           btn.classList.remove('ready');
           btn.textContent = 'WAIT';
-          stateText.textContent = msg.activeChooserId === myPlayer.id
-            ? 'Tell the host which clue you want!'
-            : 'Waiting for next clue selection…';
+          stateText.textContent = 'Waiting for the next clue to be selected…';
         } else {
           btn.disabled = true;
           btn.classList.remove('ready');
@@ -1313,9 +1345,66 @@
       }
     }
 
+    function renderMobilePicker(usedList) {
+      const usedSet = new Set(usedList);
+      const container = document.getElementById('mobilePickerContainer');
+      container.innerHTML = GAME_DATA.map((cat, col) => `
+        <div class="mobile-cat-group">
+          <div class="mobile-cat-title">${escapeHtml(cat.title)}</div>
+          <div class="mobile-val-row">
+            ${cat.clues.map((clue, row) => {
+              const used = usedSet.has(`${col}-${row}`);
+              return `<button class="mobile-val-btn" ${used ? 'disabled' : ''} onclick="selectClueFromMobile(${col}, ${row})">$${clue.value}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectClueFromMobile(col, row) {
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'SELECT_CLUE', col, row });
+      }
+    }
+
     function sendBuzz() {
       if (hostConn && hostConn.open) {
         hostConn.send({ type: 'BUZZ' });
+      }
+    }
+
+    function chooseAnswerMode(mode) {
+      activeAnswerMode = mode;
+      document.getElementById('mobileAnswerChoicePanel').classList.add('hidden');
+
+      if (mode === 'type') {
+        document.getElementById('mobileTypePanel').classList.remove('hidden');
+        document.getElementById('mobileTypedAnswer').value = '';
+        document.getElementById('mobileTypedAnswer').focus();
+      } else {
+        document.getElementById('mobileMcPanel').classList.remove('hidden');
+        const choices = (latestState && latestState.currentClue && latestState.currentClue.choices) || [];
+        document.getElementById('mobileMcOptions').innerHTML = choices.map(opt => `
+          <button class="mc-option-btn" onclick="submitMcAnswer(${JSON.stringify(opt).replace(/"/g, '&quot;')})">${escapeHtml(opt)}</button>
+        `).join('');
+      }
+    }
+
+    function submitTypedAnswer() {
+      const ans = document.getElementById('mobileTypedAnswer').value.trim();
+      if (!ans) return;
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'SUBMIT_ANSWER', mode: 'type', answer: ans });
+        document.getElementById('mobileTypePanel').classList.add('hidden');
+        document.getElementById('mobileFeedback').textContent = `Submitted: "${ans}"`;
+      }
+    }
+
+    function submitMcAnswer(ans) {
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'SUBMIT_ANSWER', mode: 'mc', answer: ans });
+        document.getElementById('mobileMcPanel').classList.add('hidden');
+        document.getElementById('mobileFeedback').textContent = `Selected: "${ans}"`;
       }
     }
   </script>
