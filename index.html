@@ -77,6 +77,7 @@
     .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
     .btn-secondary:hover:not(:disabled) { background: #29366e; }
+    .btn-success { background: var(--success); color: #08180e; }
     .btn-icon {
       padding: 9px;
       border-radius: 50%;
@@ -97,6 +98,8 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand .material-icons-round { color: var(--gold); font-size: 28px; }
@@ -144,13 +147,36 @@
     }
     .qr-center { text-align: center; }
     .helper-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; margin-top: 8px; }
+    .board-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .board-opt {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.14);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .board-opt.selected {
+      border-color: var(--gold);
+      background: rgba(255,204,0,0.12);
+    }
+    .board-opt strong { display: block; color: var(--gold); font-size: 0.95rem; }
+    .board-opt span { font-size: 0.78rem; color: var(--text-muted); }
+
     .player-list {
       list-style: none;
       margin-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
     }
     .player-item {
@@ -172,7 +198,7 @@
       text-transform: uppercase;
       margin-left: 8px;
     }
-    input[type="text"] {
+    input[type="text"], input[type="number"] {
       flex: 1;
       width: 100%;
       padding: 12px 14px;
@@ -183,7 +209,7 @@
       font-size: 1rem;
       outline: none;
     }
-    input[type="text"]:focus { border-color: var(--gold); }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--gold); }
 
     /* Turn Status Strip */
     .status-strip {
@@ -209,7 +235,7 @@
       font-size: 0.98rem;
     }
 
-    /* Game Board (Host can click any tile as backup!) */
+    /* Game Board */
     .board-wrap { max-width: 1280px; margin: 14px auto 12px; padding: 0 18px; }
     .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .cat-cell {
@@ -218,7 +244,7 @@
       padding: 14px 8px;
       text-align: center;
       font-family: 'Oswald', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       text-transform: uppercase;
       display: flex;
@@ -245,6 +271,101 @@
     }
     .clue-cell:hover:not(:disabled) { background: var(--board-blue-hover); transform: translateY(-2px); }
     .clue-cell.used { background: rgba(20, 27, 58, 0.55); color: transparent; box-shadow: none; cursor: default; }
+
+    /* Final Jeopardy Host Section */
+    .fj-wrap {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+    .fj-card {
+      background: var(--board-blue);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      border: 3px solid var(--gold);
+      box-shadow: var(--shadow);
+    }
+    .fj-cat {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.2rem;
+      color: var(--gold);
+      margin: 10px 0 18px;
+    }
+    .fj-clue {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+      line-height: 1.28;
+      margin: 18px 0;
+      text-transform: uppercase;
+    }
+    .fj-status-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .fj-chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .fj-chip.done {
+      background: var(--success);
+      color: #062111;
+    }
+
+    /* Final Results / Scores Page */
+    .results-wrap {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 0 20px 40px;
+      text-align: center;
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #27326e 0%, #141b3a 100%);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 0 36px rgba(255, 204, 0, 0.25);
+      margin-bottom: 24px;
+    }
+    .winner-banner h2 { font-size: 1.3rem; color: var(--gold); }
+    .winner-name { font-family: 'Oswald', sans-serif; font-size: 3rem; margin: 6px 0; }
+    .winner-score { font-family: 'Oswald', sans-serif; font-size: 2.2rem; color: var(--gold); }
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .standing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+    .standing-row.first { border-color: var(--gold); background: rgba(255,204,0,0.08); }
+    .rank-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+      width: 38px;
+      text-align: center;
+    }
+    .standing-info { flex: 1; }
+    .standing-name { font-weight: 700; font-size: 1.15rem; }
+    .standing-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+    .standing-score { font-family: 'Oswald', sans-serif; font-size: 1.9rem; color: var(--gold); }
+    .standing-score.neg { color: #ff6b81; }
 
     /* ALWAYS-VISIBLE PODIUM DOCK */
     .podium-dock {
@@ -299,7 +420,7 @@
     .podium-score { font-family: 'Oswald', sans-serif; font-size: 1.75rem; color: var(--gold); line-height: 1.1; margin-top: 2px; }
     .podium-score.neg { color: #ff6b81; }
 
-    /* Full-Screen Clue Modal (leaves bottom podium dock visible) */
+    /* Full-Screen Clue Modal */
     .modal-backdrop {
       position: fixed;
       top: 0;
@@ -326,7 +447,17 @@
       overflow-y: auto;
     }
     .clue-meta { font-family: 'Oswald', sans-serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 12px; }
-    .clue-text { font-family: 'Oswald', sans-serif; font-size: clamp(1.5rem, 3.6vw, 2.55rem); line-height: 1.25; margin: 12px 0 18px; text-transform: uppercase; }
+    .clue-text { font-family: 'Oswald', sans-serif; font-size: clamp(1.5rem, 3.6vw, 2.55rem); line-height: 1.25; margin: 12px 0 18px; text-transform: uppercase; min-height: 2.6em; }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 0.95em;
+      background: var(--gold);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 0.8s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
     .answer-box {
       background: rgba(0, 0, 0, 0.35);
       border: 2px solid var(--gold);
@@ -473,7 +604,7 @@
 </head>
 <body>
 
-  <!-- ================= HOST VIEW (DASHBOARD + BACKUP CONTROL) ================= -->
+  <!-- ================= HOST VIEW ================= -->
   <div id="hostView">
     <header class="topbar">
       <div class="brand">
@@ -482,18 +613,21 @@
       </div>
       <div class="topbar-controls">
         <div class="room-pill">ROOM: <span id="roomCodeText">----</span></div>
-        <button id="syncBtn" class="btn btn-secondary hidden" onclick="broadcastState()" title="Push live state to all phones">
+        <button id="fjJumpBtn" class="btn btn-secondary hidden" onclick="startFinalJeopardy()">
+          <span class="material-icons-round">emoji_events</span> Final Jeopardy
+        </button>
+        <button id="syncBtn" class="btn btn-secondary hidden" onclick="forceResyncAll()" title="Push live state to all phones">
           <span class="material-icons-round">sync</span> Re-sync Phones
         </button>
         <button id="pauseBtn" class="btn btn-secondary hidden" onclick="togglePause()">
           <span class="material-icons-round">pause</span>
-          <span id="pauseBtnLabel">Pause Timers</span>
+          <span id="pauseBtnLabel">Pause</span>
         </button>
         <button class="btn btn-icon" title="Toggle Sound" onclick="toggleMute()">
           <span id="muteIcon" class="material-icons-round">volume_up</span>
         </button>
         <button id="resetBtn" class="btn btn-secondary hidden" onclick="resetGame()">
-          <span class="material-icons-round">restart_alt</span> New Game
+          <span class="material-icons-round">restart_alt</span> Lobby
         </button>
       </div>
     </header>
@@ -517,14 +651,23 @@
           <li class="helper-text">Waiting for players to scan the QR code and enter their names…</li>
         </ul>
 
-        <div style="margin-top:20px;">
+        <div class="helper-text" style="margin-top:16px; font-weight:700; color:var(--text);">Select Question Board:</div>
+        <div class="board-selector">
+          <button class="board-opt selected" id="optBoard0" onclick="selectBoard(0)">
+            <strong>Board 1: Classic Mix</strong>
+            <span>History, Politics, Geography, Pop Culture, Tech</span>
+          </button>
+          <button class="board-opt" id="optBoard1" onclick="selectBoard(1)">
+            <strong>Board 2: Movies &amp; Hits</strong>
+            <span>2000s &amp; pre-2000s movies, music, TV &amp; pop culture</span>
+          </button>
+        </div>
+
+        <div style="margin-top:18px;">
           <button id="startGameBtn" class="btn btn-primary" style="width:100%;" onclick="startGame()" disabled>
             <span class="material-icons-round">play_arrow</span> Start Game (Waiting for Players)
           </button>
         </div>
-        <p class="helper-text">
-          <strong>Automated Flow:</strong> No timer for picking clues &rarr; <strong>60s</strong> to read &amp; buzz &rarr; <strong>90s</strong> to answer on phone (Type for <strong>2×</strong> or Multiple Choice for <strong>1×</strong>). Desktop can also click any tile as a backup.
-        </p>
       </div>
     </section>
 
@@ -540,6 +683,48 @@
 
       <div class="board-wrap">
         <div id="boardGrid" class="board"></div>
+      </div>
+    </section>
+
+    <!-- FINAL JEOPARDY SECTION -->
+    <section id="fjSection" class="fj-wrap hidden">
+      <div class="fj-card">
+        <div style="font-size:0.9rem; letter-spacing:0.14em; color:var(--text-muted); text-transform:uppercase;">Final Jeopardy</div>
+        <div class="fj-cat" id="fjCategoryText">CATEGORY</div>
+        <div class="fj-clue hidden" id="fjClueText"></div>
+
+        <div id="fjProgressText" class="helper-text" style="color:var(--gold); font-weight:700; font-size:1rem;"></div>
+        <div class="modal-progress" id="fjProgressBarWrap" style="max-width:600px; margin:14px auto;">
+          <div id="fjTimerBar" style="width:100%"></div>
+        </div>
+
+        <div class="fj-status-grid" id="fjStatusChips"></div>
+
+        <div class="modal-actions">
+          <button id="fjRevealClueBtn" class="btn btn-primary" onclick="startFjAnswerPhase()">Reveal Final Clue Now</button>
+          <button id="fjFinishBtn" class="btn btn-success hidden" onclick="finishFinalJeopardy()">Score &amp; Show Results</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL RESULTS / SCORES PAGE -->
+    <section id="resultsSection" class="results-wrap hidden">
+      <div class="winner-banner">
+        <h2>Champion</h2>
+        <div class="winner-name" id="winnerName">Player</div>
+        <div class="winner-score" id="winnerScore">$0</div>
+        <p class="helper-text" id="fjResultSummary" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="standings-list" id="standingsList"></div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="switchBoardAndReplay()">
+          <span class="material-icons-round">swap_horiz</span> Play Other Board
+        </button>
+        <button class="btn btn-secondary" onclick="resetGame()">
+          <span class="material-icons-round">restart_alt</span> Back to Lobby
+        </button>
       </div>
     </section>
 
@@ -559,7 +744,7 @@
         <span id="buzzedPlayerName">Player</span> BUZZED IN!
       </div>
 
-      <div class="clue-text" id="modalClueText">Clue text goes here</div>
+      <div class="clue-text" id="modalClueText"></div>
 
       <div id="modalSubmittedInfo" class="submitted-pill hidden"></div>
 
@@ -571,7 +756,7 @@
       <div class="modal-progress">
         <div id="modalTimerBar" style="width:100%"></div>
       </div>
-      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:4px;">Buzzing open: 1:00</div>
+      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:4px;">Reading clue…</div>
 
       <div class="modal-actions">
         <button id="btnReveal" class="btn btn-secondary" onclick="revealAnswer(false)">Reveal Now</button>
@@ -611,13 +796,13 @@
       <div class="podium-score" id="mobileScore" style="font-size:1.9rem; margin:4px 0;">$0</div>
       <p id="mobileStateText" class="helper-text">Connected! Waiting for the host to start…</p>
 
-      <!-- 1. Category/Points Board (Visible to ALL players during pick phase) -->
+      <!-- 1. Category/Points Board -->
       <div id="mobilePickerContainer" class="mobile-picker-grid hidden"></div>
 
       <!-- 2. Buzzer Button -->
       <button id="buzzerBtn" class="buzzer-btn" onclick="sendBuzz()" disabled>WAIT</button>
 
-      <!-- 3. First-to-Buzz Choice: Type (2x) or Multiple Choice (1x) -->
+      <!-- 3. First-to-Buzz Choice -->
       <div id="mobileAnswerChoicePanel" class="mobile-answer-panel hidden">
         <button class="mode-choice-btn double" onclick="chooseAnswerMode('type')">
           <span>Type Answer (DOUBLE POINTS!)</span>
@@ -642,6 +827,26 @@
         <div id="mobileMcOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
 
+      <!-- 6. Final Jeopardy Wager Panel -->
+      <div id="mobileFjWagerPanel" class="mobile-answer-panel hidden">
+        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Final Jeopardy Wager (<span id="mobileFjWagerMax">$0 max</span>):</p>
+        <input type="number" id="mobileFjWagerInput" min="0" placeholder="Enter wager amount" />
+        <button class="btn btn-primary" style="width:100%;" onclick="submitFjWager()">Lock In Wager</button>
+      </div>
+
+      <!-- 7. Final Jeopardy Answer Panel -->
+      <div id="mobileFjAnswerPanel" class="mobile-answer-panel hidden">
+        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Final Jeopardy Answer:</p>
+        <input type="text" id="mobileFjAnswerInput" placeholder="Type your final answer…" autocomplete="off" />
+        <button class="btn btn-primary" style="width:100%;" onclick="submitFjAnswer()">Submit Final Answer</button>
+      </div>
+
+      <!-- 8. Final Game Over Summary -->
+      <div id="mobileResultsPanel" class="mobile-answer-panel hidden" style="text-align:center;">
+        <h3 style="color:var(--gold); font-size:1.4rem;">Game Over!</h3>
+        <div id="mobileFinalRankText" style="font-size:1.1rem; font-weight:700;"></div>
+      </div>
+
       <p id="mobileFeedback" class="helper-text" style="font-weight:700; margin-top:10px;"></p>
     </div>
   </div>
@@ -658,56 +863,129 @@
       }
     };
 
-    const GAME_DATA = [
+    // =========================================================================
+    // ARCHIVED QUESTION BANKS (Board 1 & Board 2)
+    // =========================================================================
+    const BOARDS = [
       {
-        title: "History",
-        clues: [
-          { value: 200, q: "In July 1969, Neil Armstrong stepped onto the Moon from this lunar module.", a: "The Eagle", choices: ["The Eagle", "Columbia", "Apollo 1", "Challenger"] },
-          { value: 400, q: "This August 1969 music festival on a New York dairy farm drew roughly 400,000 people.", a: "Woodstock", choices: ["Woodstock", "Altamont", "Monterey Pop", "Live Aid"] },
-          { value: 600, q: "The 1973–74 embargo by this organization caused long lines and gas shortages in the U.S.", a: "OPEC", choices: ["OPEC", "NATO", "ASEAN", "WTO"] },
-          { value: 800, q: "This 1986 space shuttle disaster led to a nearly three-year pause in NASA shuttle launches.", a: "Challenger", choices: ["Challenger", "Columbia", "Discovery", "Endeavour"] },
-          { value: 1000, q: "On November 9, 1989, crowds began tearing down this symbol separating East and West Germany.", a: "The Berlin Wall", choices: ["The Berlin Wall", "Checkpoint Charlie", "The Iron Curtain", "Brandenburg Gate"] }
-        ]
+        name: "Board 1: Classic Mix",
+        categories: [
+          {
+            title: "History",
+            clues: [
+              { value: 200, q: "In July 1969, Neil Armstrong stepped onto the Moon from this lunar module.", a: "The Eagle", choices: ["The Eagle", "Columbia", "Apollo 1", "Challenger"] },
+              { value: 400, q: "This August 1969 music festival on a New York dairy farm drew roughly 400,000 people.", a: "Woodstock", choices: ["Woodstock", "Altamont", "Monterey Pop", "Live Aid"] },
+              { value: 600, q: "The 1973–74 embargo by this organization caused long lines and gas shortages in the U.S.", a: "OPEC", choices: ["OPEC", "NATO", "ASEAN", "WTO"] },
+              { value: 800, q: "This 1986 space shuttle disaster led to a nearly three-year pause in NASA shuttle launches.", a: "Challenger", choices: ["Challenger", "Columbia", "Discovery", "Endeavour"] },
+              { value: 1000, q: "On November 9, 1989, crowds began tearing down this symbol separating East and West Germany.", a: "The Berlin Wall", choices: ["The Berlin Wall", "Checkpoint Charlie", "The Iron Curtain", "Brandenburg Gate"] }
+            ]
+          },
+          {
+            title: "Politics & World",
+            clues: [
+              { value: 200, q: "In 1974, Richard Nixon became the only U.S. president to do this following Watergate.", a: "Resign", choices: ["Resign", "Be Impeached", "Retire Mid-Term", "Switch Parties"] },
+              { value: 400, q: "In 1981, Sandra Day O'Connor became the first woman appointed to this court.", a: "The U.S. Supreme Court", choices: ["The U.S. Supreme Court", "International Court of Justice", "D.C. Circuit Court", "9th Circuit Court"] },
+              { value: 600, q: "This Soviet leader introduced the reforms known as glasnost and perestroika in the 1980s.", a: "Mikhail Gorbachev", choices: ["Mikhail Gorbachev", "Leonid Brezhnev", "Nikita Khrushchev", "Boris Yeltsin"] },
+              { value: 800, q: "In 1990, this South African leader was released after 27 years in prison.", a: "Nelson Mandela", choices: ["Nelson Mandela", "Desmond Tutu", "F.W. de Klerk", "Thabo Mbeki"] },
+              { value: 1000, q: "This 1993 free trade agreement linked the United States, Canada, and Mexico.", a: "NAFTA", choices: ["NAFTA", "GATT", "EU Treaty", "TPP"] }
+            ]
+          },
+          {
+            title: "Geography",
+            clues: [
+              { value: 200, q: "This European city was physically divided by a wall from 1961 until 1989.", a: "Berlin", choices: ["Berlin", "Prague", "Vienna", "Warsaw"] },
+              { value: 400, q: "After the Soviet Union dissolved in 1991, this became the largest country by land area.", a: "Russia", choices: ["Russia", "Kazakhstan", "Ukraine", "Canada"] },
+              { value: 600, q: "In 1997, the United Kingdom returned sovereignty over this territory to China.", a: "Hong Kong", choices: ["Hong Kong", "Macau", "Taiwan", "Singapore"] },
+              { value: 800, q: "This country was divided into the Czech Republic and Slovakia in 1993.", a: "Czechoslovakia", choices: ["Czechoslovakia", "Yugoslavia", "East Germany", "Romania"] },
+              { value: 1000, q: "The 1978 Camp David Accords led to peace between Egypt and this neighboring nation.", a: "Israel", choices: ["Israel", "Jordan", "Syria", "Lebanon"] }
+            ]
+          },
+          {
+            title: "Pop Culture",
+            clues: [
+              { value: 200, q: "On August 1, 1981, this cable channel debuted with 'Video Killed the Radio Star.'", a: "MTV", choices: ["MTV", "VH1", "HBO", "CNN"] },
+              { value: 400, q: "This 1977 George Lucas film introduced Luke Skywalker, Leia Organa, and Darth Vader.", a: "Star Wars", choices: ["Star Wars", "Close Encounters", "Flash Gordon", "Blade Runner"] },
+              { value: 600, q: "This 1982 Michael Jackson album remains one of the best-selling albums of all time.", a: "Thriller", choices: ["Thriller", "Bad", "Off the Wall", "Dangerous"] },
+              { value: 800, q: "This 1990s sitcom followed six friends hanging out at the Central Perk coffeehouse.", a: "Friends", choices: ["Friends", "Seinfeld", "Frasier", "Cheers"] },
+              { value: 1000, q: "The Beatles released this 1969 album whose cover shows the band walking across a crosswalk.", a: "Abbey Road", choices: ["Abbey Road", "Let It Be", "Sgt. Pepper", "Revolver"] }
+            ]
+          },
+          {
+            title: "Tech & Trends",
+            clues: [
+              { value: 200, q: "Introduced by Sony in 1979, this portable cassette player popularized personal music listening.", a: "The Walkman", choices: ["The Walkman", "The Discman", "The Boombox", "The iPod"] },
+              { value: 400, q: "This 1972 arcade game is widely credited with launching the commercial video game industry.", a: "Pong", choices: ["Pong", "Space Invaders", "Pac-Man", "Asteroids"] },
+              { value: 600, q: "Nintendo launched this handheld game system in 1989, famously bundled with Tetris.", a: "The Game Boy", choices: ["The Game Boy", "Game Gear", "Atari Lynx", "Nintendo DS"] },
+              { value: 800, q: "This 1990s pocket-sized digital pet required owners to feed and clean up after it.", a: "Tamagotchi", choices: ["Tamagotchi", "Furby", "Beanie Baby", "NeoPet"] },
+              { value: 1000, q: "Microsoft released this major operating system in August 1995, featuring the Start button.", a: "Windows 95", choices: ["Windows 95", "Windows 3.1", "Windows NT", "Windows 98"] }
+            ]
+          }
+        ],
+        finalJeopardy: {
+          category: "Space Exploration",
+          q: "Launched in 1977, this NASA spacecraft became the first human-made object to enter interstellar space in 2012.",
+          a: "Voyager 1"
+        }
       },
       {
-        title: "Politics & World",
-        clues: [
-          { value: 200, q: "In 1974, Richard Nixon became the only U.S. president to do this following Watergate.", a: "Resign", choices: ["Resign", "Be Impeached", "Retire Mid-Term", "Switch Parties"] },
-          { value: 400, q: "In 1981, Sandra Day O'Connor became the first woman appointed to this court.", a: "The U.S. Supreme Court", choices: ["The U.S. Supreme Court", "International Court of Justice", "D.C. Circuit Court", "9th Circuit Court"] },
-          { value: 600, q: "This Soviet leader introduced the reforms known as glasnost and perestroika in the 1980s.", a: "Mikhail Gorbachev", choices: ["Mikhail Gorbachev", "Leonid Brezhnev", "Nikita Khrushchev", "Boris Yeltsin"] },
-          { value: 800, q: "In 1990, this South African leader was released after 27 years in prison.", a: "Nelson Mandela", choices: ["Nelson Mandela", "Desmond Tutu", "F.W. de Klerk", "Thabo Mbeki"] },
-          { value: 1000, q: "This 1993 free trade agreement linked the United States, Canada, and Mexico.", a: "NAFTA", choices: ["NAFTA", "GATT", "EU Treaty", "TPP"] }
-        ]
-      },
-      {
-        title: "Geography",
-        clues: [
-          { value: 200, q: "This European city was physically divided by a wall from 1961 until 1989.", a: "Berlin", choices: ["Berlin", "Prague", "Vienna", "Warsaw"] },
-          { value: 400, q: "After the Soviet Union dissolved in 1991, this became the largest country by land area.", a: "Russia", choices: ["Russia", "Kazakhstan", "Ukraine", "Canada"] },
-          { value: 600, q: "In 1997, the United Kingdom returned sovereignty over this territory to China.", a: "Hong Kong", choices: ["Hong Kong", "Macau", "Taiwan", "Singapore"] },
-          { value: 800, q: "This country was divided into the Czech Republic and Slovakia in 1993.", a: "Czechoslovakia", choices: ["Czechoslovakia", "Yugoslavia", "East Germany", "Romania"] },
-          { value: 1000, q: "The 1978 Camp David Accords led to peace between Egypt and this neighboring nation.", a: "Israel", choices: ["Israel", "Jordan", "Syria", "Lebanon"] }
-        ]
-      },
-      {
-        title: "Pop Culture",
-        clues: [
-          { value: 200, q: "On August 1, 1981, this cable channel debuted with 'Video Killed the Radio Star.'", a: "MTV", choices: ["MTV", "VH1", "HBO", "CNN"] },
-          { value: 400, q: "This 1977 George Lucas film introduced Luke Skywalker, Leia Organa, and Darth Vader.", a: "Star Wars", choices: ["Star Wars", "Close Encounters", "Flash Gordon", "Blade Runner"] },
-          { value: 600, q: "This 1982 Michael Jackson album remains one of the best-selling albums of all time.", a: "Thriller", choices: ["Thriller", "Bad", "Off the Wall", "Dangerous"] },
-          { value: 800, q: "This 1990s sitcom followed six friends hanging out at the Central Perk coffeehouse.", a: "Friends", choices: ["Friends", "Seinfeld", "Frasier", "Cheers"] },
-          { value: 1000, q: "The Beatles released this 1969 album whose cover shows the band walking across a crosswalk.", a: "Abbey Road", choices: ["Abbey Road", "Let It Be", "Sgt. Pepper", "Revolver"] }
-        ]
-      },
-      {
-        title: "Tech & Trends",
-        clues: [
-          { value: 200, q: "Introduced by Sony in 1979, this portable cassette player popularized personal music listening.", a: "The Walkman", choices: ["The Walkman", "The Discman", "The Boombox", "The iPod"] },
-          { value: 400, q: "This 1972 arcade game is widely credited with launching the commercial video game industry.", a: "Pong", choices: ["Pong", "Space Invaders", "Pac-Man", "Asteroids"] },
-          { value: 600, q: "Nintendo launched this handheld game system in 1989, famously bundled with Tetris.", a: "The Game Boy", choices: ["The Game Boy", "Game Gear", "Atari Lynx", "Nintendo DS"] },
-          { value: 800, q: "This 1990s pocket-sized digital pet required owners to feed and clean up after it.", a: "Tamagotchi", choices: ["Tamagotchi", "Furby", "Beanie Baby", "NeoPet"] },
-          { value: 1000, q: "Microsoft released this major operating system in August 1995, featuring the Start button.", a: "Windows 95", choices: ["Windows 95", "Windows 3.1", "Windows NT", "Windows 98"] }
-        ]
+        name: "Board 2: Movies & Hits",
+        categories: [
+          {
+            title: "Modern Movies",
+            clues: [
+              { value: 200, q: "This 2008 Marvel film kicked off the Marvel Cinematic Universe with Robert Downey Jr.", a: "Iron Man", choices: ["Iron Man", "The Incredible Hulk", "Thor", "Captain America"] },
+              { value: 400, q: "In Christopher Nolan's 2010 sci-fi hit, Leonardo DiCaprio steals secrets from inside dreams.", a: "Inception", choices: ["Inception", "Interstellar", "Tenet", "Memento"] },
+              { value: 600, q: "This 2019 South Korean thriller became the first non-English film to win Best Picture.", a: "Parasite", choices: ["Parasite", "Oldboy", "Train to Busan", "Memories of Murder"] },
+              { value: 800, q: "Directed by Jordan Peele, this 2017 horror film introduced the chilling 'Sunken Place.'", a: "Get Out", choices: ["Get Out", "Us", "Nope", "Hereditary"] },
+              { value: 1000, q: "This 2023 summer blockbuster set a box-office record for a female director, Greta Gerwig.", a: "Barbie", choices: ["Barbie", "Oppenheimer", "Little Women", "Lady Bird"] }
+            ]
+          },
+          {
+            title: "2000s Pop Culture",
+            clues: [
+              { value: 200, q: "Before Facebook took over, this social network made Tom everyone's very first friend.", a: "MySpace", choices: ["MySpace", "Friendster", "Tumblr", "Hi5"] },
+              { value: 400, q: "Kelly Clarkson won the very first season of this reality singing competition in 2002.", a: "American Idol", choices: ["American Idol", "The Voice", "The X Factor", "Popstars"] },
+              { value: 600, q: "In 2004, this HBO hit ended its run, leaving viewers talking about Carrie, Miranda, Charlotte, and Samantha.", a: "Sex and the City", choices: ["Sex and the City", "The Sopranos", "Six Feet Under", "Entourage"] },
+              { value: 800, q: "Launched in 2005, this video-sharing site's first upload was titled 'Me at the zoo.'", a: "YouTube", choices: ["YouTube", "Vimeo", "Dailymotion", "Vine"] },
+              { value: 1000, q: "This 2000s teen drama starring Kristen Bell followed a high school student moonlighting as a private eye.", a: "Veronica Mars", choices: ["Veronica Mars", "The O.C.", "One Tree Hill", "Gossip Girl"] }
+            ]
+          },
+          {
+            title: "Pre-2000s Movies",
+            clues: [
+              { value: 200, q: "This 1993 Spielberg classic warned visitors not to skimp on dinosaur park security.", a: "Jurassic Park", choices: ["Jurassic Park", "Jaws", "E.T.", "Close Encounters"] },
+              { value: 400, q: "Bill Murray relives the same February 2nd over and over in this 1993 comedy.", a: "Groundhog Day", choices: ["Groundhog Day", "Ghostbusters", "Caddyshack", "Scrooged"] },
+              { value: 600, q: "In this 1999 sci-fi film, Keanu Reeves is offered a choice between a red pill and a blue pill.", a: "The Matrix", choices: ["The Matrix", "Dark City", "Blade", "Fight Club"] },
+              { value: 800, q: "This 1985 time-travel adventure starred Michael J. Fox as Marty McFly.", a: "Back to the Future", choices: ["Back to the Future", "The Goonies", "Teen Wolf", "Bill & Ted"] },
+              { value: 1000, q: "This 1994 Quentin Tarantino film interwove stories of hitmen, a boxer, and a glowing briefcase.", a: "Pulp Fiction", choices: ["Pulp Fiction", "Reservoir Dogs", "Jackie Brown", "True Romance"] }
+            ]
+          },
+          {
+            title: "2000s Music & Tech",
+            clues: [
+              { value: 200, q: "In October 2001, Apple promised to put '1,000 songs in your pocket' with this device.", a: "The iPod", choices: ["The iPod", "The Zune", "The iPhone", "The iPad"] },
+              { value: 400, q: "This 2003 Outkast double-album single asked listeners to 'shake it like a Polaroid picture.'", a: "Hey Ya!", choices: ["Hey Ya!", "Ms. Jackson", "Roses", "The Way You Move"] },
+              { value: 600, q: "This flip phone from Motorola, introduced in 2004, became the decade's must-have slim handset.", a: "RAZR", choices: ["RAZR", "Sidekick", "BlackBerry Pearl", "Nokia 3310"] },
+              { value: 800, q: "Before streaming dominated, people burned custom mixes on CDs using this peer-to-peer service shut down in 2001.", a: "Napster", choices: ["Napster", "LimeWire", "Spotify", "Pandora"] },
+              { value: 1000, q: "This 2006 Nintendo console introduced motion controls and bundled Wii Sports.", a: "The Wii", choices: ["The Wii", "GameCube", "Xbox 360", "PlayStation 3"] }
+            ]
+          },
+          {
+            title: "Throwback TV & Hits",
+            clues: [
+              { value: 200, q: "This 1990s sitcom famously billed itself as 'a show about nothing.'", a: "Seinfeld", choices: ["Seinfeld", "Frasier", "Cheers", "Mad About You"] },
+              { value: 400, q: "This Seattle grunge band released 'Smells Like Teen Spirit' in September 1991.", a: "Nirvana", choices: ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains"] },
+              { value: 600, q: "In the 1980s, this detective duo cruised Miami in a white Ferrari Testarossa.", a: "Miami Vice", choices: ["Miami Vice", "Magnum, P.I.", "Simon & Simon", "Chips"] },
+              { value: 800, q: "This 1970s–80s sitcom took place at the 4077th Mobile Army Surgical Hospital.", a: "M*A*S*H", choices: ["M*A*S*H", "All in the Family", "Happy Days", "Barney Miller"] },
+              { value: 1000, q: "This 1993–2002 sci-fi drama featured FBI agents Mulder and Scully investigating the paranormal.", a: "The X-Files", choices: ["The X-Files", "Twin Peaks", "Buffy the Vampire Slayer", "Fringe"] }
+            ]
+          }
+        ],
+        finalJeopardy: {
+          category: "Academy Awards",
+          q: "In 2004, this fantasy film became the first in its genre to win Best Picture, sweeping all 11 Oscars it was nominated for.",
+          a: "The Lord of the Rings: The Return of the King"
+        }
       }
     ];
 
@@ -739,6 +1017,7 @@
     const TIME_BUZZ = 60;
     const TIME_ANSWER = 90;
     const TIME_REVEAL = 6;
+    const TIME_FJ_ANSWER = 90;
 
     function formatClock(sec) {
       const s = Math.max(0, Math.ceil(sec));
@@ -767,6 +1046,7 @@
     const joinParam = (params.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     const isMobileMode = Boolean(joinParam);
 
+    let boardIndex = 0;
     let roomCode = '';
     let peer = null;
     let connections = {};
@@ -778,11 +1058,20 @@
     let buzzedPlayerId = null;
     let wrongAttempts = new Set();
     let timerInterval = null;
+    let typeInterval = null;
+    let typedIdx = 0;
     let timeLeft = 0;
     let timerTotal = 1;
-    let timerPhase = 'idle';
+    let timerPhase = 'idle'; // 'pick' | 'buzz' | 'answer' | 'reveal' | 'fj-wager' | 'fj-answer' | 'gameover' | 'idle'
     let isPaused = false;
     let gameStarted = false;
+
+    // Final Jeopardy state
+    let fjWagers = {};   // playerId -> number
+    let fjAnswers = {};  // playerId -> string
+    let fjResults = [];  // final sorted rows
+
+    function getActiveBoard() { return BOARDS[boardIndex]; }
 
     window.addEventListener('DOMContentLoaded', () => {
       if (isMobileMode) {
@@ -792,6 +1081,13 @@
         initHost();
       }
     });
+
+    function selectBoard(idx) {
+      boardIndex = idx;
+      document.getElementById('optBoard0').classList.toggle('selected', idx === 0);
+      document.getElementById('optBoard1').classList.toggle('selected', idx === 1);
+      broadcastState();
+    }
 
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -826,17 +1122,18 @@
       });
       peer.on('connection', (conn) => {
         connections[conn.peer] = conn;
-        conn.on('open', () => {
-          conn.send(buildStatePayload());
-        });
+        conn.on('open', () => { conn.send(buildStatePayload()); });
         conn.on('data', (msg) => handleHostMessage(conn, msg));
         conn.on('close', () => { delete connections[conn.peer]; });
       });
     }
 
     function buildStatePayload() {
+      const board = getActiveBoard();
       return {
         type: 'STATE',
+        boardIndex,
+        boardCategories: board.categories.map(c => ({ title: c.title, values: c.clues.map(q => q.value) })),
         gameStarted,
         timerPhase,
         buzzedPlayerId,
@@ -847,6 +1144,10 @@
           value: currentClue.value,
           choices: currentClue.choices
         } : null,
+        fjCategory: board.finalJeopardy.category,
+        fjWagersSubmitted: Object.keys(fjWagers),
+        fjAnswersSubmitted: Object.keys(fjAnswers),
+        fjResults,
         players: players.map(p => ({ id: p.id, name: p.name, score: p.score }))
       };
     }
@@ -858,6 +1159,14 @@
           try { conn.send(payload); } catch (e) {}
         }
       });
+    }
+
+    function forceResyncAll() {
+      broadcastState();
+      const btn = document.getElementById('syncBtn');
+      const oldHtml = btn.innerHTML;
+      btn.innerHTML = `<span class="material-icons-round">check</span> Synced!`;
+      setTimeout(() => { btn.innerHTML = oldHtml; }, 1400);
     }
 
     function handleHostMessage(conn, msg) {
@@ -913,6 +1222,36 @@
 
         judgeAnswer(isCorrect);
       }
+
+      if (msg.type === 'FJ_WAGER' && timerPhase === 'fj-wager') {
+        const player = players.find(p => p.peerId === conn.peer);
+        if (!player) return;
+        const maxWager = Math.max(player.score, 1000);
+        const w = Math.max(0, Math.min(maxWager, Math.round(Number(msg.wager) || 0)));
+        fjWagers[player.id] = w;
+        renderFjChips();
+        broadcastState();
+
+        if (Object.keys(fjWagers).length >= players.length) {
+          setTimeout(() => {
+            if (timerPhase === 'fj-wager') startFjAnswerPhase();
+          }, 900);
+        }
+      }
+
+      if (msg.type === 'FJ_ANSWER' && timerPhase === 'fj-answer') {
+        const player = players.find(p => p.peerId === conn.peer);
+        if (!player) return;
+        fjAnswers[player.id] = String(msg.answer || '').trim();
+        renderFjChips();
+        broadcastState();
+
+        if (Object.keys(fjAnswers).length >= players.length) {
+          setTimeout(() => {
+            if (timerPhase === 'fj-answer') finishFinalJeopardy();
+          }, 900);
+        }
+      }
     }
 
     function removePlayer(id) {
@@ -956,6 +1295,8 @@
         let statusText = '';
         if (isBuzzed) statusText = 'BUZZED IN';
         else if (isChooser) statusText = 'PICKING CLUE';
+        else if (timerPhase === 'fj-wager') statusText = fjWagers[p.id] !== undefined ? 'WAGER LOCKED' : 'WAGERING…';
+        else if (timerPhase === 'fj-answer') statusText = fjAnswers[p.id] !== undefined ? 'ANSWERED' : 'TYPING…';
         else if (p.id === activeChooserId) statusText = 'LAST WINNER';
         return `
           <div class="podium-card ${isChooser ? 'active-chooser' : ''} ${isBuzzed ? 'buzzed' : ''}">
@@ -970,10 +1311,18 @@
     function startGame() {
       if (players.length === 0) return;
       gameStarted = true;
+      usedClues.clear();
+      fjWagers = {};
+      fjAnswers = {};
+      fjResults = [];
       activeChooserId = players[0].id;
+
       document.getElementById('lobbySection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('fjSection').classList.add('hidden');
       document.getElementById('gameSection').classList.remove('hidden');
       document.getElementById('podiumDock').classList.remove('hidden');
+      document.getElementById('fjJumpBtn').classList.remove('hidden');
       document.getElementById('syncBtn').classList.remove('hidden');
       document.getElementById('pauseBtn').classList.remove('hidden');
       document.getElementById('resetBtn').classList.remove('hidden');
@@ -983,17 +1332,34 @@
       enterPickPhase();
     }
 
+    function switchBoardAndReplay() {
+      boardIndex = boardIndex === 0 ? 1 : 0;
+      document.getElementById('optBoard0').classList.toggle('selected', boardIndex === 0);
+      document.getElementById('optBoard1').classList.toggle('selected', boardIndex === 1);
+      players.forEach(p => p.score = 0);
+      startGame();
+    }
+
     function resetGame() {
       clearTimer();
+      stopTypewriter();
       usedClues.clear();
       players.forEach(p => p.score = 0);
+      fjWagers = {};
+      fjAnswers = {};
+      fjResults = [];
       gameStarted = false;
       currentClue = null;
       buzzedPlayerId = null;
+      timerPhase = 'idle';
+
       document.getElementById('clueModal').classList.add('hidden');
       document.getElementById('gameSection').classList.add('hidden');
+      document.getElementById('fjSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
       document.getElementById('podiumDock').classList.add('hidden');
       document.getElementById('lobbySection').classList.remove('hidden');
+      document.getElementById('fjJumpBtn').classList.add('hidden');
       document.getElementById('syncBtn').classList.add('hidden');
       document.getElementById('pauseBtn').classList.add('hidden');
       document.getElementById('resetBtn').classList.add('hidden');
@@ -1003,16 +1369,44 @@
 
     function renderBoard() {
       const grid = document.getElementById('boardGrid');
+      const board = getActiveBoard();
       let html = '';
-      GAME_DATA.forEach(cat => { html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`; });
+      board.categories.forEach(cat => { html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`; });
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
-          const clue = GAME_DATA[col].clues[row];
+          const clue = board.categories[col].clues[row];
           const isUsed = usedClues.has(`${col}-${row}`);
           html += `<button class="clue-cell ${isUsed ? 'used' : ''}" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">$${clue.value}</button>`;
         }
       }
       grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // TYPEWRITER ENGINE (Freezes on early buzz-in!)
+    // =========================================================================
+    function stopTypewriter() {
+      if (typeInterval) clearInterval(typeInterval);
+      typeInterval = null;
+    }
+
+    function runTypewriter(targetEl, fullText, startIdx = 0, durationMs = 5000) {
+      stopTypewriter();
+      typedIdx = startIdx;
+      const stepMs = Math.max(25, Math.floor(durationMs / Math.max(fullText.length, 1)));
+      targetEl.innerHTML = escapeHtml(fullText.slice(0, typedIdx)) + '<span class="cursor"></span>';
+
+      typeInterval = setInterval(() => {
+        if (isPaused) return;
+        typedIdx += 1;
+        if (typedIdx >= fullText.length) {
+          typedIdx = fullText.length;
+          targetEl.textContent = fullText;
+          stopTypewriter();
+        } else {
+          targetEl.innerHTML = escapeHtml(fullText.slice(0, typedIdx)) + '<span class="cursor"></span>';
+        }
+      }, stepMs);
     }
 
     function clearTimer() {
@@ -1044,18 +1438,14 @@
 
     function togglePause() {
       isPaused = !isPaused;
-      document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume Timers' : 'Pause Timers';
+      document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume' : 'Pause';
     }
 
     function enterPickPhase() {
       clearTimer();
+      stopTypewriter();
       if (usedClues.size >= 25) {
-        const sorted = [...players].sort((a, b) => b.score - a.score);
-        const winner = sorted[0];
-        document.getElementById('turnBannerText').textContent = `Game Over! Winner: ${winner ? winner.name + ' ($' + winner.score + ')' : 'N/A'}`;
-        timerPhase = 'idle';
-        renderPodiums();
-        broadcastState();
+        startFinalJeopardy();
         return;
       }
 
@@ -1071,17 +1461,18 @@
       const key = `${col}-${row}`;
       if (usedClues.has(key)) return;
       clearTimer();
+      stopTypewriter();
       usedClues.add(key);
 
-      const cat = GAME_DATA[col];
+      const cat = getActiveBoard().categories[col];
       const clue = cat.clues[row];
       currentClue = { col, row, value: clue.value, q: clue.q, a: clue.a, title: cat.title, choices: shuffle(clue.choices) };
       currentMultiplier = 1;
       buzzedPlayerId = null;
       wrongAttempts.clear();
+      typedIdx = 0;
 
       document.getElementById('modalMeta').textContent = `${cat.title} — $${clue.value} (Type for $${clue.value * 2}!)`;
-      document.getElementById('modalClueText').textContent = clue.q;
       document.getElementById('modalAnswerText').textContent = clue.a;
       document.getElementById('modalAnswerBox').classList.add('hidden');
       document.getElementById('modalSubmittedInfo').classList.add('hidden');
@@ -1091,13 +1482,17 @@
 
       renderBoard();
       renderPodiums();
-      startBuzzWindow();
+      runTypewriter(document.getElementById('modalClueText'), currentClue.q, 0, 5000);
+      startBuzzWindow(false);
     }
 
-    function startBuzzWindow() {
+    function startBuzzWindow(resumeTyping) {
       currentMultiplier = 1;
       document.getElementById('buzzIndicator').classList.add('hidden');
       document.getElementById('btnReveal').classList.remove('hidden');
+      if (resumeTyping && currentClue && typedIdx < currentClue.q.length) {
+        runTypewriter(document.getElementById('modalClueText'), currentClue.q, typedIdx, 4000);
+      }
 
       startTimer(
         TIME_BUZZ,
@@ -1115,6 +1510,13 @@
       if (!p) return;
       buzzedPlayerId = p.id;
       sfxBuzz();
+
+      // FREEZE typewriter immediately if buzzed in early!
+      stopTypewriter();
+      const clueEl = document.getElementById('modalClueText');
+      if (currentClue && typedIdx < currentClue.q.length) {
+        clueEl.textContent = currentClue.q.slice(0, typedIdx) + ' … [LOCKED]';
+      }
 
       document.getElementById('buzzedPlayerName').textContent = p.name;
       document.getElementById('buzzIndicator').classList.remove('hidden');
@@ -1154,13 +1556,17 @@
         if (wrongAttempts.size >= players.length) {
           revealAnswer(true);
         } else {
-          startBuzzWindow();
+          startBuzzWindow(true);
         }
       }
     }
 
     function revealAnswer(autoContinue) {
       clearTimer();
+      stopTypewriter();
+      if (currentClue) {
+        document.getElementById('modalClueText').textContent = currentClue.q;
+      }
       document.getElementById('modalAnswerBox').classList.remove('hidden');
       document.getElementById('btnReveal').classList.add('hidden');
       document.getElementById('buzzIndicator').classList.add('hidden');
@@ -1183,9 +1589,124 @@
 
     function closeClueAndContinue() {
       clearTimer();
+      stopTypewriter();
       buzzedPlayerId = null;
       document.getElementById('clueModal').classList.add('hidden');
       enterPickPhase();
+    }
+
+    // =========================================================================
+    // FINAL JEOPARDY & RESULTS PAGE
+    // =========================================================================
+    function startFinalJeopardy() {
+      clearTimer();
+      stopTypewriter();
+      fjWagers = {};
+      fjAnswers = {};
+      timerPhase = 'fj-wager';
+
+      document.getElementById('clueModal').classList.add('hidden');
+      document.getElementById('gameSection').classList.add('hidden');
+      document.getElementById('fjJumpBtn').classList.add('hidden');
+      document.getElementById('fjSection').classList.remove('hidden');
+
+      const fj = getActiveBoard().finalJeopardy;
+      document.getElementById('fjCategoryText').textContent = fj.category;
+      document.getElementById('fjClueText').classList.add('hidden');
+      document.getElementById('fjRevealClueBtn').classList.remove('hidden');
+      document.getElementById('fjFinishBtn').classList.add('hidden');
+      document.getElementById('fjProgressBarWrap').classList.add('hidden');
+      document.getElementById('fjProgressText').textContent = 'Players: Lock in your wager on your phone!';
+
+      renderFjChips();
+      renderPodiums();
+      broadcastState();
+    }
+
+    function renderFjChips() {
+      const container = document.getElementById('fjStatusChips');
+      container.innerHTML = players.map(p => {
+        const done = timerPhase === 'fj-wager'
+          ? fjWagers[p.id] !== undefined
+          : fjAnswers[p.id] !== undefined;
+        return `<div class="fj-chip ${done ? 'done' : ''}">${escapeHtml(p.name)}: ${done ? 'Ready' : 'Waiting…'}</div>`;
+      }).join('');
+      renderPodiums();
+    }
+
+    function startFjAnswerPhase() {
+      clearTimer();
+      players.forEach(p => {
+        if (fjWagers[p.id] === undefined) fjWagers[p.id] = 0;
+      });
+      const fj = getActiveBoard().finalJeopardy;
+      document.getElementById('fjClueText').classList.remove('hidden');
+      document.getElementById('fjRevealClueBtn').classList.add('hidden');
+      document.getElementById('fjFinishBtn').classList.remove('hidden');
+      document.getElementById('fjProgressBarWrap').classList.remove('hidden');
+
+      runTypewriter(document.getElementById('fjClueText'), fj.q, 0, 5000);
+
+      startTimer(
+        TIME_FJ_ANSWER,
+        'fj-answer',
+        (rem, tot) => {
+          document.getElementById('fjProgressText').textContent = `Submit final answer on phone: ${formatClock(rem)}`;
+          document.getElementById('fjTimerBar').style.width = `${(rem / tot) * 100}%`;
+        },
+        () => finishFinalJeopardy()
+      );
+      renderFjChips();
+    }
+
+    function finishFinalJeopardy() {
+      clearTimer();
+      stopTypewriter();
+      const fj = getActiveBoard().finalJeopardy;
+
+      fjResults = players.map(p => {
+        const wager = fjWagers[p.id] || 0;
+        const ans = fjAnswers[p.id] || '';
+        const correct = normalizeText(ans) === normalizeText(fj.a);
+        const delta = correct ? wager : -wager;
+        p.score += delta;
+        return {
+          id: p.id,
+          name: p.name,
+          score: p.score,
+          wager,
+          answer: ans || '(no answer)',
+          correct
+        };
+      }).sort((a, b) => b.score - a.score);
+
+      timerPhase = 'gameover';
+      document.getElementById('fjSection').classList.add('hidden');
+      document.getElementById('podiumDock').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      const champ = fjResults[0];
+      document.getElementById('winnerName').textContent = champ ? champ.name : '—';
+      document.getElementById('winnerScore').textContent = champ
+        ? (champ.score < 0 ? `-$${Math.abs(champ.score)}` : `$${champ.score}`)
+        : '$0';
+      document.getElementById('fjResultSummary').textContent = `Final Jeopardy Answer: "${fj.a}"`;
+
+      document.getElementById('standingsList').innerHTML = fjResults.map((r, i) => `
+        <div class="standing-row ${i === 0 ? 'first' : ''}">
+          <div class="rank-num">#${i + 1}</div>
+          <div class="standing-info">
+            <div class="standing-name">${escapeHtml(r.name)}</div>
+            <div class="standing-meta">
+              FJ Wager: $${r.wager} &bull; Answered: "${escapeHtml(r.answer)}" (${r.correct ? 'Correct' : 'Wrong'})
+            </div>
+          </div>
+          <div class="standing-score ${r.score < 0 ? 'neg' : ''}">${r.score < 0 ? '-$' + Math.abs(r.score) : '$' + r.score}</div>
+        </div>
+      `).join('');
+
+      sfxCorrect();
+      broadcastState();
     }
 
     // =========================================================================
@@ -1221,7 +1742,6 @@
       });
       peer.on('error', (err) => { errEl.textContent = `Peer error: ${err.type || err.message}`; });
 
-      // Gentle safety poll if phone is still waiting for game start
       setInterval(() => {
         if (myPlayer && (!latestState || !latestState.gameStarted)) requestSync();
       }, 2500);
@@ -1264,20 +1784,49 @@
       const choicePanel = document.getElementById('mobileAnswerChoicePanel');
       const typePanel = document.getElementById('mobileTypePanel');
       const mcPanel = document.getElementById('mobileMcPanel');
+      const fjWagerPanel = document.getElementById('mobileFjWagerPanel');
+      const fjAnswerPanel = document.getElementById('mobileFjAnswerPanel');
+      const resultsPanel = document.getElementById('mobileResultsPanel');
       const feedback = document.getElementById('mobileFeedback');
 
       const showBoard = msg.gameStarted && msg.timerPhase === 'pick';
       const isMyTurnToPick = showBoard && msg.activeChooserId === myPlayer.id;
       const iBuzzedFirst = msg.timerPhase === 'answer' && msg.buzzedPlayerId === myPlayer.id;
+      const fjWagerDone = (msg.fjWagersSubmitted || []).includes(myPlayer.id);
+      const fjAnswerDone = (msg.fjAnswersSubmitted || []).includes(myPlayer.id);
+
       if (!iBuzzedFirst) activeAnswerMode = null;
 
       pickerEl.classList.toggle('hidden', !showBoard);
-      btn.classList.toggle('hidden', showBoard || iBuzzedFirst);
+      btn.classList.toggle('hidden', showBoard || iBuzzedFirst || msg.timerPhase === 'fj-wager' || msg.timerPhase === 'fj-answer' || msg.timerPhase === 'gameover');
       choicePanel.classList.toggle('hidden', !(iBuzzedFirst && !activeAnswerMode));
       typePanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'type'));
       mcPanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'mc'));
+      fjWagerPanel.classList.toggle('hidden', !(msg.timerPhase === 'fj-wager' && !fjWagerDone));
+      fjAnswerPanel.classList.toggle('hidden', !(msg.timerPhase === 'fj-answer' && !fjAnswerDone));
+      resultsPanel.classList.toggle('hidden', msg.timerPhase !== 'gameover');
 
-      if (showBoard) {
+      if (msg.timerPhase === 'gameover') {
+        turnBanner.classList.add('hidden');
+        const myRank = (msg.fjResults || []).findIndex(r => r.id === myPlayer.id);
+        document.getElementById('mobileFinalRankText').textContent = myRank >= 0
+          ? `You finished #${myRank + 1} with ${document.getElementById('mobileScore').textContent}!`
+          : 'Check the main screen for final standings!';
+        stateText.textContent = '';
+        feedback.textContent = '';
+      } else if (msg.timerPhase === 'fj-wager') {
+        turnBanner.classList.remove('hidden');
+        turnBanner.classList.remove('watching');
+        turnBanner.textContent = `Final Jeopardy: ${msg.fjCategory}`;
+        const maxW = Math.max(myPlayer.score, 1000);
+        document.getElementById('mobileFjWagerMax').textContent = `$${maxW} max`;
+        stateText.textContent = fjWagerDone ? 'Wager locked in! Waiting for others…' : 'Enter your wager below:';
+      } else if (msg.timerPhase === 'fj-answer') {
+        turnBanner.classList.remove('hidden');
+        turnBanner.classList.remove('watching');
+        turnBanner.textContent = `Final Jeopardy: ${msg.fjCategory}`;
+        stateText.textContent = fjAnswerDone ? 'Final answer submitted! Waiting for others…' : 'Read the clue on the TV and type your answer:';
+      } else if (showBoard) {
         feedback.textContent = '';
         const chooser = (msg.players || []).find(p => p.id === msg.activeChooserId);
         turnBanner.classList.remove('hidden');
@@ -1286,7 +1835,7 @@
           ? 'Your turn! Tap any category & amount below:'
           : `${chooser ? chooser.name : 'Another player'} is picking the next clue…`;
         stateText.textContent = isMyTurnToPick ? 'Choose a clue to open on the TV:' : 'Board is live (view-only while waiting):';
-        renderMobilePicker(msg.usedClues || [], isMyTurnToPick);
+        renderMobilePicker(msg.boardCategories || [], msg.usedClues || [], isMyTurnToPick);
       } else {
         turnBanner.classList.add('hidden');
         if (iBuzzedFirst && msg.currentClue) {
@@ -1303,7 +1852,7 @@
           btn.disabled = false;
           btn.classList.add('ready');
           btn.textContent = 'BUZZ!';
-          stateText.textContent = 'Read the clue on the TV and tap to buzz!';
+          stateText.textContent = 'Watch the clue type in — buzz early if you know it!';
         } else if (msg.buzzedPlayerId && msg.buzzedPlayerId !== myPlayer.id) {
           btn.disabled = true;
           btn.classList.remove('ready');
@@ -1318,16 +1867,16 @@
       }
     }
 
-    function renderMobilePicker(usedList, canPick) {
+    function renderMobilePicker(cats, usedList, canPick) {
       const usedSet = new Set(usedList);
-      document.getElementById('mobilePickerContainer').innerHTML = GAME_DATA.map((cat, col) => `
+      document.getElementById('mobilePickerContainer').innerHTML = cats.map((cat, col) => `
         <div class="mobile-cat-group">
           <div class="mobile-cat-title">${escapeHtml(cat.title)}</div>
           <div class="mobile-val-row">
-            ${cat.clues.map((clue, row) => {
+            ${cat.values.map((val, row) => {
               const used = usedSet.has(`${col}-${row}`);
               const disabled = used || !canPick;
-              return `<button class="mobile-val-btn" ${disabled ? 'disabled' : ''} onclick="selectClueFromMobile(${col}, ${row})">$${clue.value}</button>`;
+              return `<button class="mobile-val-btn" ${disabled ? 'disabled' : ''} onclick="selectClueFromMobile(${col}, ${row})">$${val}</button>`;
             }).join('')}
           </div>
         </div>
@@ -1374,6 +1923,25 @@
         hostConn.send({ type: 'SUBMIT_ANSWER', mode: 'mc', answer: ans });
         document.getElementById('mobileMcPanel').classList.add('hidden');
         document.getElementById('mobileFeedback').textContent = `Selected: "${ans}"`;
+      }
+    }
+
+    function submitFjWager() {
+      const val = Number(document.getElementById('mobileFjWagerInput').value) || 0;
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'FJ_WAGER', wager: val });
+        document.getElementById('mobileFjWagerPanel').classList.add('hidden');
+        document.getElementById('mobileFeedback').textContent = `Wager locked: $${Math.max(0, Math.round(val))}`;
+      }
+    }
+
+    function submitFjAnswer() {
+      const ans = document.getElementById('mobileFjAnswerInput').value.trim();
+      if (!ans) return;
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'FJ_ANSWER', answer: ans });
+        document.getElementById('mobileFjAnswerPanel').classList.add('hidden');
+        document.getElementById('mobileFeedback').textContent = `Final answer submitted!`;
       }
     }
   </script>
