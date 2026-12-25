@@ -240,7 +240,7 @@
 
         <div class="mt-4 pt-4 border-t border-white/10">
           <p class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">Select Question Board:</p>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button id="optBoard0" onclick="selectBoard(0)" class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition">
               <strong class="block text-amber-300 text-sm">Board 1: Classic Mix</strong>
               <span class="text-[11px] text-indigo-200/80">History, Politics, Geography, Pop Culture, Tech</span>
@@ -248,6 +248,10 @@
             <button id="optBoard1" onclick="selectBoard(1)" class="p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition">
               <strong class="block text-amber-300 text-sm">Board 2: Movies &amp; Hits</strong>
               <span class="text-[11px] text-indigo-200/80">2000s &amp; pre-2000s movies, music, TV &amp; culture</span>
+            </button>
+            <button id="optBoard2" onclick="selectBoard(2)" class="p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition">
+              <strong class="block text-amber-300 text-sm">Board 3: USA, Sci &amp; Disney</strong>
+              <span class="text-[11px] text-indigo-200/80">Science, U.S. History/Geo, Disney &amp; up to 2026</span>
             </button>
           </div>
         </div>
@@ -332,12 +336,18 @@
   <!-- 2. ACTIVE CLUE MODAL (Leaves bottom podium dock visible)              -->
   <!-- ===================================================================== -->
   <div id="clueModal" class="hidden fixed top-0 left-0 right-0 bottom-[112px] z-[100] bg-[#050816]/94 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-gradient-to-b from-[#1a247a] to-[#0f164d] border-2 border-amber-400/60 rounded-3xl max-w-4xl w-full p-5 sm:p-8 text-center m3-elev-3 animate-pop max-h-full overflow-y-auto">
+    <div id="clueModalCard" class="bg-gradient-to-b from-[#1a247a] to-[#0f164d] border-2 border-amber-400/60 rounded-3xl max-w-4xl w-full p-5 sm:p-8 text-center m3-elev-3 animate-pop max-h-full overflow-y-auto transition-all duration-200">
       <div id="modalMeta" class="font-display text-lg sm:text-xl text-amber-300 tracking-wider mb-3">CATEGORY — $200</div>
 
-      <div id="buzzIndicator" class="hidden inline-flex items-center gap-2 bg-emerald-400 text-indigo-950 font-black px-5 py-1.5 rounded-full text-base mb-3 animate-pop">
-        <span class="material-symbols-rounded">bolt</span>
+      <div id="buzzIndicator" class="hidden inline-flex items-center gap-2.5 bg-emerald-400 text-indigo-950 font-black px-7 py-2.5 rounded-full text-xl sm:text-2xl mb-4 shadow-[0_0_28px_rgba(0,230,118,0.65)] animate-pop">
+        <span class="material-symbols-rounded text-3xl">bolt</span>
         <span><span id="buzzedPlayerName">Player</span> BUZZED IN!</span>
+        <span id="earlyBuzzBadge" class="hidden text-xs bg-indigo-950 text-amber-300 px-2.5 py-1 rounded-full tracking-wider">EARLY • MUST TYPE</span>
+      </div>
+
+      <div id="roundWinnerBanner" class="hidden inline-flex items-center gap-2.5 bg-amber-400 text-indigo-950 font-black px-7 py-2.5 rounded-full text-xl sm:text-2xl mb-4 shadow-[0_0_32px_rgba(255,204,0,0.75)] animate-pop">
+        <span class="material-symbols-rounded text-3xl">trophy</span>
+        <span id="roundWinnerText">PLAYER WINS +$200!</span>
       </div>
 
       <div id="modalClueText" class="font-display text-2xl sm:text-4xl lg:text-5xl text-white uppercase leading-snug my-4 min-h-[2.6em]"></div>
@@ -423,7 +433,7 @@
 
       <!-- Typed Answer Input -->
       <div id="mobileTypePanel" class="hidden space-y-2.5 text-left mt-3">
-        <p class="text-xs font-bold text-amber-300">Type your answer for DOUBLE POINTS:</p>
+        <p id="mobileTypeHint" class="text-xs font-bold text-amber-300">Type your answer for DOUBLE POINTS:</p>
         <input id="mobileTypedAnswer" type="text" placeholder="Type answer here…" autocomplete="off"
           onkeydown="if(event.key==='Enter') submitTypedAnswer()"
           class="w-full bg-indigo-950 border border-amber-400/50 rounded-xl px-4 py-3 text-base outline-none" />
@@ -601,6 +611,66 @@
           q: "In 2004, this fantasy film became the first in its genre to win Best Picture, sweeping all 11 Oscars it was nominated for.",
           a: "The Lord of the Rings: The Return of the King"
         }
+      },
+      {
+        name: "Board 3: USA, Sci & Disney",
+        categories: [
+          {
+            title: "Science & Space",
+            clues: [
+              { value: 200, q: "Launched on Christmas Day 2021, this powerful NASA telescope orbits far beyond the Moon to image the early universe.", a: "James Webb Space Telescope", choices: ["James Webb Space Telescope", "Hubble", "Spitzer", "Kepler"] },
+              { value: 400, q: "This part of a cell is famously nicknamed the powerhouse because it generates most of the cell's ATP.", a: "Mitochondria", choices: ["Mitochondria", "Nucleus", "Ribosome", "Golgi apparatus"] },
+              { value: 600, q: "In 2022, NASA's DART spacecraft intentionally crashed into this small asteroid moonlet to test planetary defense.", a: "Dimorphos", choices: ["Dimorphos", "Bennu", "Ryugu", "Vesta"] },
+              { value: 800, q: "This gene-editing technology, short for Clustered Regularly Interspaced Short Palindromic Repeats, won the 2020 Chemistry Nobel.", a: "CRISPR", choices: ["CRISPR", "PCR", "mRNA", "ELISA"] },
+              { value: 1000, q: "On the periodic table, which chemical element has the symbol W?", a: "Tungsten", choices: ["Tungsten", "Tin", "Platinum", "Silver"] }
+            ]
+          },
+          {
+            title: "U.S. History",
+            clues: [
+              { value: 200, q: "Signed in 1776, this founding document declared the thirteen American colonies independent from Great Britain.", a: "Declaration of Independence", choices: ["Declaration of Independence", "U.S. Constitution", "Bill of Rights", "Articles of Confederation"] },
+              { value: 400, q: "In 1803, the United States doubled its territory by purchasing land from France in this deal.", a: "Louisiana Purchase", choices: ["Louisiana Purchase", "Alaska Purchase", "Gadsden Purchase", "Adams-Onis Treaty"] },
+              { value: 600, q: "This 1863 presidential speech began with the words 'Four score and seven years ago.'", a: "Gettysburg Address", choices: ["Gettysburg Address", "Emancipation Proclamation", "Second Inaugural", "Fireside Chat"] },
+              { value: 800, q: "Ratified in 1920, this constitutional amendment granted American women the right to vote.", a: "19th Amendment", choices: ["19th Amendment", "18th Amendment", "15th Amendment", "21st Amendment"] },
+              { value: 1000, q: "Opened in 1968, this U.S. national emergency phone number was first tested in Haleyville, Alabama.", a: "911", choices: ["911", "411", "311", "211"] }
+            ]
+          },
+          {
+            title: "U.S. Geography",
+            clues: [
+              { value: 200, q: "This longest river in the United States forms part of the border between Missouri and Illinois.", a: "Mississippi River", choices: ["Mississippi River", "Ohio River", "Colorado River", "Rio Grande"] },
+              { value: 400, q: "Located in Wyoming, Montana, and Idaho, this was the very first U.S. national park.", a: "Yellowstone", choices: ["Yellowstone", "Yosemite", "Grand Canyon", "Glacier"] },
+              { value: 600, q: "Which U.S. state has the longest overall coastline when including its islands?", a: "Alaska", choices: ["Alaska", "Florida", "California", "Hawaii"] },
+              { value: 800, q: "This Great Lake is the only one located entirely within the United States.", a: "Lake Michigan", choices: ["Lake Michigan", "Lake Superior", "Lake Huron", "Lake Erie"] },
+              { value: 1000, q: "What is the state capital of Vermont?", a: "Montpelier", choices: ["Montpelier", "Burlington", "Concord", "Augusta"] }
+            ]
+          },
+          {
+            title: "Disney & Cartoons",
+            clues: [
+              { value: 200, q: "This 2013 Disney animated smash introduced sisters Elsa and Anna in the kingdom of Arendelle.", a: "Frozen", choices: ["Frozen", "Tangled", "Brave", "Moana"] },
+              { value: 400, q: "In 1995, Pixar released this groundbreaking first feature-length computer-animated movie.", a: "Toy Story", choices: ["Toy Story", "A Bug's Life", "Monsters, Inc.", "Shrek"] },
+              { value: 600, q: "This Nickelodeon cartoon sponge works as a fry cook at the Krusty Krab in Bikini Bottom.", a: "SpongeBob SquarePants", choices: ["SpongeBob SquarePants", "Patrick Star", "Jimmy Neutron", "Timmy Turner"] },
+              { value: 800, q: "In Disney's 1994 classic 'The Lion King,' what Swahili phrase means 'no worries'?", a: "Hakuna Matata", choices: ["Hakuna Matata", "Asante Sana", "Ohana", "Simba"] },
+              { value: 1000, q: "Released in 1928, this Walt Disney short marked Mickey Mouse's synchronized-sound debut.", a: "Steamboat Willie", choices: ["Steamboat Willie", "Plane Crazy", "Fantasia", "Silly Symphonies"] }
+            ]
+          },
+          {
+            title: "2020s–2026 World",
+            clues: [
+              { value: 200, q: "In November 2022, OpenAI released this conversational AI chatbot that sparked a global tech wave.", a: "ChatGPT", choices: ["ChatGPT", "Siri", "Watson", "Cortana"] },
+              { value: 400, q: "This European city hosted the 2024 Summer Olympics with an opening ceremony along the Seine River.", a: "Paris", choices: ["Paris", "Tokyo", "London", "Milan"] },
+              { value: 600, q: "In February 2026, northern Italy hosted the Winter Olympics centered on Cortina and this major city.", a: "Milan", choices: ["Milan", "Turin", "Rome", "Venice"] },
+              { value: 800, q: "This 2026 FIFA World Cup is the first ever jointly hosted by the U.S., Canada, and this nation.", a: "Mexico", choices: ["Mexico", "Brazil", "Argentina", "Spain"] },
+              { value: 1000, q: "On April 8, 2024, millions across North America watched this rare daytime celestial event darken the sky.", a: "Total solar eclipse", choices: ["Total solar eclipse", "Transit of Venus", "Blood moon", "Perseid shower"] }
+            ]
+          }
+        ],
+        finalJeopardy: {
+          category: "American Landmarks",
+          q: "Dedicated in 1886 on Bedloe's Island in New York Harbor, this colossal neoclassical sculpture was a gift from France.",
+          a: "Statue of Liberty"
+        }
       }
     ];
 
@@ -773,6 +843,9 @@
     let currentClue = null;
     let currentMultiplier = 1;
     let buzzedPlayerId = null;
+    let buzzedEarly = false;
+    let roundWinnerId = null;
+    let roundWinnerPoints = 0;
     let wrongAttempts = new Set();
     let timerInterval = null;
     let typeInterval = null;
@@ -799,14 +872,13 @@
 
     function selectBoard(idx) {
       boardIndex = idx;
-      const b0 = document.getElementById('optBoard0');
-      const b1 = document.getElementById('optBoard1');
-      b0.className = idx === 0
-        ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
-        : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
-      b1.className = idx === 1
-        ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
-        : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById(`optBoard${i}`);
+        if (!el) return;
+        el.className = idx === i
+          ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
+          : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
+      });
       broadcastState();
     }
 
@@ -860,6 +932,9 @@
         gameStarted,
         timerPhase,
         buzzedPlayerId,
+        buzzedEarly,
+        roundWinnerId,
+        roundWinnerPoints,
         activeChooserId,
         usedClues: Array.from(usedClues),
         currentClue: currentClue ? {
@@ -933,12 +1008,14 @@
         const player = players.find(p => p.peerId === conn.peer);
         if (!player || player.id !== buzzedPlayerId || !currentClue) return;
 
-        currentMultiplier = msg.mode === 'type' ? 2 : 1;
+        // Enforce typing if player buzzed in before the question finished typing
+        const effectiveMode = buzzedEarly ? 'type' : msg.mode;
+        currentMultiplier = effectiveMode === 'type' ? 2 : 1;
         const rawAns = String(msg.answer || '').trim();
         const isCorrect = normalizeText(rawAns) === normalizeText(currentClue.a);
 
         const pill = document.getElementById('modalSubmittedInfo');
-        pill.textContent = `${player.name} (${msg.mode === 'type' ? 'Typed • 2×' : 'Multiple Choice • 1×'}) answered: "${rawAns || '(blank)'}" — ${isCorrect ? 'CORRECT!' : 'INCORRECT'}`;
+        pill.textContent = `${player.name} (${effectiveMode === 'type' ? 'Typed • 2×' : 'Multiple Choice • 1×'}) answered: "${rawAns || '(blank)'}" — ${isCorrect ? 'CORRECT!' : 'INCORRECT'}`;
         pill.classList.remove('hidden');
 
         judgeAnswer(isCorrect);
@@ -1068,7 +1145,7 @@
     }
 
     function switchBoardAndReplay() {
-      selectBoard(boardIndex === 0 ? 1 : 0);
+      selectBoard((boardIndex + 1) % BOARDS.length);
       players.forEach(p => p.score = 0);
       startGame();
     }
@@ -1210,6 +1287,9 @@
       currentClue = { col, row, value: clue.value, q: clue.q, a: clue.a, title: cat.title, choices: shuffle(clue.choices) };
       currentMultiplier = 1;
       buzzedPlayerId = null;
+      buzzedEarly = false;
+      roundWinnerId = null;
+      roundWinnerPoints = 0;
       wrongAttempts.clear();
       typedIdx = 0;
 
@@ -1218,6 +1298,9 @@
       document.getElementById('modalAnswerBox').classList.add('hidden');
       document.getElementById('modalSubmittedInfo').classList.add('hidden');
       document.getElementById('buzzIndicator').classList.add('hidden');
+      document.getElementById('earlyBuzzBadge').classList.add('hidden');
+      document.getElementById('roundWinnerBanner').classList.add('hidden');
+      document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'border-amber-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
       document.getElementById('btnReveal').classList.remove('hidden');
       document.getElementById('clueModal').classList.remove('hidden');
 
@@ -1229,7 +1312,10 @@
 
     function startBuzzWindow(resumeTyping) {
       currentMultiplier = 1;
+      buzzedEarly = false;
       document.getElementById('buzzIndicator').classList.add('hidden');
+      document.getElementById('earlyBuzzBadge').classList.add('hidden');
+      document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
       document.getElementById('btnReveal').classList.remove('hidden');
       if (resumeTyping && currentClue && typedIdx < currentClue.q.length) {
         runTypewriter(document.getElementById('modalClueText'), currentClue.q, typedIdx, 4000);
@@ -1250,16 +1336,19 @@
       const p = players.find(x => x.id === playerId);
       if (!p) return;
       buzzedPlayerId = p.id;
+      buzzedEarly = Boolean(currentClue && typedIdx < currentClue.q.length);
       sfxBuzz();
 
       stopTypewriter();
       const clueEl = document.getElementById('modalClueText');
-      if (currentClue && typedIdx < currentClue.q.length) {
+      if (buzzedEarly) {
         clueEl.textContent = currentClue.q.slice(0, typedIdx) + ' … [LOCKED]';
       }
 
       document.getElementById('buzzedPlayerName').textContent = p.name;
       document.getElementById('buzzIndicator').classList.remove('hidden');
+      document.getElementById('earlyBuzzBadge').classList.toggle('hidden', !buzzedEarly);
+      document.getElementById('clueModalCard').classList.add('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
       document.getElementById('btnReveal').classList.add('hidden');
       renderPodiums();
 
@@ -1281,9 +1370,19 @@
 
       if (isCorrect) {
         sfxCorrect();
-        p.score += currentClue.value * currentMultiplier;
+        const gained = currentClue.value * currentMultiplier;
+        p.score += gained;
         activeChooserId = p.id;
+        roundWinnerId = p.id;
+        roundWinnerPoints = gained;
         buzzedPlayerId = null;
+        buzzedEarly = false;
+
+        document.getElementById('roundWinnerText').textContent = `${p.name} WINS +$${gained}!`;
+        document.getElementById('roundWinnerBanner').classList.remove('hidden');
+        document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
+        document.getElementById('clueModalCard').classList.add('border-amber-400');
+
         renderPodiums();
         revealAnswer(true);
       } else {
@@ -1291,6 +1390,7 @@
         p.score -= currentClue.value;
         wrongAttempts.add(p.id);
         buzzedPlayerId = null;
+        buzzedEarly = false;
         renderPodiums();
 
         if (wrongAttempts.size >= players.length) {
@@ -1513,14 +1613,16 @@
       const showBoard = msg.gameStarted && msg.timerPhase === 'pick';
       const isMyTurnToPick = showBoard && msg.activeChooserId === myPlayer.id;
       const iBuzzedFirst = msg.timerPhase === 'answer' && msg.buzzedPlayerId === myPlayer.id;
+      const mustTypeEarly = iBuzzedFirst && Boolean(msg.buzzedEarly);
       const fjWagerDone = (msg.fjWagersSubmitted || []).includes(myPlayer.id);
       const fjAnswerDone = (msg.fjAnswersSubmitted || []).includes(myPlayer.id);
 
       if (!iBuzzedFirst) activeAnswerMode = null;
+      else if (mustTypeEarly) activeAnswerMode = 'type';
 
       pickerEl.classList.toggle('hidden', !showBoard);
       btn.classList.toggle('hidden', showBoard || iBuzzedFirst || msg.timerPhase === 'fj-wager' || msg.timerPhase === 'fj-answer' || msg.timerPhase === 'gameover');
-      choicePanel.classList.toggle('hidden', !(iBuzzedFirst && !activeAnswerMode));
+      choicePanel.classList.toggle('hidden', !(iBuzzedFirst && !activeAnswerMode && !mustTypeEarly));
       typePanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'type'));
       mcPanel.classList.toggle('hidden', !(iBuzzedFirst && activeAnswerMode === 'mc'));
       fjWagerPanel.classList.toggle('hidden', !(msg.timerPhase === 'fj-wager' && !fjWagerDone));
@@ -1559,7 +1661,14 @@
           feedback.textContent = '';
           document.getElementById('doublePointsHint').textContent = `Worth $${msg.currentClue.value * 2}`;
           document.getElementById('standardPointsHint').textContent = `Worth $${msg.currentClue.value}`;
-          stateText.textContent = 'You buzzed in first! Submit your answer:';
+          const typeHint = document.getElementById('mobileTypeHint');
+          if (mustTypeEarly) {
+            typeHint.textContent = 'Early buzz! You MUST type your answer (2× points):';
+            stateText.textContent = 'Early buzz-in — type your answer below!';
+          } else {
+            typeHint.textContent = 'Type your answer for DOUBLE POINTS:';
+            stateText.textContent = 'You buzzed in first! Submit your answer:';
+          }
         } else if (!msg.gameStarted) {
           btn.disabled = true;
           btn.className = 'buzzer-btn buzzer-locked w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/25';
