@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head>A
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Prime Time Trivia</title>
@@ -489,7 +489,7 @@
     };
 
     // =========================================================================
-    // QUESTION BANKS (Board 1 & Board 2)
+    // QUESTION BANKS (Board 1, Board 2 & Board 3)
     // =========================================================================
     const BOARDS = [
       {
@@ -839,6 +839,7 @@
     let connections = {};
     let players = [];
     let usedClues = new Set();
+    let dailyDoubles = new Set();
     let activeChooserId = null;
     let currentClue = null;
     let currentMultiplier = 1;
@@ -850,11 +851,13 @@
     let timerInterval = null;
     let typeInterval = null;
     let typedIdx = 0;
+    let lastTickSec = -1;
     let timeLeft = 0;
     let timerTotal = 1;
-    let timerPhase = 'idle';
+    let timerPhase = 'idle'; // 'pick' | 'buzz' | 'answer' | 'reveal' | 'fj-wager' | 'fj-answer' | 'gameover' | 'idle'
     let isPaused = false;
     let gameStarted = false;
+
     let fjWagers = {};
     let fjAnswers = {};
     let fjResults = [];
@@ -873,9 +876,10 @@
     function selectBoard(idx) {
       boardIndex = idx;
       [0, 1, 2].forEach(i => {
-        const el = document.getElementById(`optBoard${i}`);
-        if (!el) return;
-        el.className = idx === i
+        const btn = document.getElementById(`optBoard${i}`);
+        if (!btn) return;
+        const active = i === idx;
+        btn.className = active
           ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
           : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
       });
@@ -908,12 +912,14 @@
 
       peer = new Peer(`ptt-${roomCode}`, PEER_CONFIG);
       peer.on('open', () => {
-        const badge = document.getElementById('hostStatus');
-        badge.textContent = 'Room ready';
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold';
+        const el = document.getElementById('hostStatus');
+        el.textContent = 'Room ready';
+        el.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold';
       });
       peer.on('error', (err) => {
-        document.getElementById('hostStatus').textContent = `Error: ${err.type || 'offline'}`;
+        const el = document.getElementById('hostStatus');
+        el.textContent = `Error: ${err.type || 'offline'}`;
+        el.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold';
       });
       peer.on('connection', (conn) => {
         connections[conn.peer] = conn;
@@ -934,12 +940,12 @@
         buzzedPlayerId,
         buzzedEarly,
         roundWinnerId,
-        roundWinnerPoints,
         activeChooserId,
         usedClues: Array.from(usedClues),
         currentClue: currentClue ? {
           title: currentClue.title,
           value: currentClue.value,
+          isDD: Boolean(currentClue.isDD),
           choices: currentClue.choices
         } : null,
         fjCategory: board.finalJeopardy.category,
@@ -972,7 +978,9 @@
 
       if (msg.type === 'JOIN') {
         const cleanName = String(msg.name || 'Player').trim().slice(0, 18) || 'Player';
-        let existing = players.find(p => p.peerId === conn.peer);
+        const lowerName = cleanName.toLowerCase();
+        // Match by peerId first, OR reclaim existing player slot by matching name (case-insensitive)
+        let existing = players.find(p => p.peerId === conn.peer) || players.find(p => p.name.toLowerCase() === lowerName);
         if (!existing) {
           existing = {
             id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -981,15 +989,22 @@
             peerId: conn.peer
           };
           players.push(existing);
+          showToast(`${cleanName} joined!`, 'smartphone');
         } else {
+          // Clean up old zombie connection if reclaiming by name
+          if (existing.peerId && existing.peerId !== conn.peer && connections[existing.peerId]) {
+            try { connections[existing.peerId].close(); } catch (e) {}
+            delete connections[existing.peerId];
+          }
           existing.name = cleanName;
+          existing.peerId = conn.peer;
+          showToast(`${cleanName} reconnected!`, 'sync');
         }
         connections[conn.peer] = conn;
         conn.send({ type: 'JOINED', player: existing, state: buildStatePayload() });
         renderLobbyPlayers();
         renderPodiums();
         broadcastState();
-        showToast(`${cleanName} joined!`, 'smartphone');
       }
 
       if (msg.type === 'SELECT_CLUE' && timerPhase === 'pick') {
@@ -1008,14 +1023,12 @@
         const player = players.find(p => p.peerId === conn.peer);
         if (!player || player.id !== buzzedPlayerId || !currentClue) return;
 
-        // Enforce typing if player buzzed in before the question finished typing
-        const effectiveMode = buzzedEarly ? 'type' : msg.mode;
-        currentMultiplier = effectiveMode === 'type' ? 2 : 1;
+        currentMultiplier = (buzzedEarly || msg.mode === 'type') ? 2 : 1;
         const rawAns = String(msg.answer || '').trim();
         const isCorrect = normalizeText(rawAns) === normalizeText(currentClue.a);
 
         const pill = document.getElementById('modalSubmittedInfo');
-        pill.textContent = `${player.name} (${effectiveMode === 'type' ? 'Typed • 2×' : 'Multiple Choice • 1×'}) answered: "${rawAns || '(blank)'}" — ${isCorrect ? 'CORRECT!' : 'INCORRECT'}`;
+        pill.textContent = `${player.name} (${currentMultiplier === 2 ? 'Typed • 2×' : 'Multiple Choice • 1×'}) answered: "${rawAns || '(blank)'}" — ${isCorrect ? 'CORRECT!' : 'INCORRECT'}`;
         pill.classList.remove('hidden');
 
         judgeAnswer(isCorrect);
@@ -1025,7 +1038,8 @@
         const player = players.find(p => p.peerId === conn.peer);
         if (!player) return;
         const maxWager = Math.max(player.score, 1000);
-        fjWagers[player.id] = Math.max(0, Math.min(maxWager, Math.round(Number(msg.wager) || 0)));
+        const w = Math.max(0, Math.min(maxWager, Math.round(Number(msg.wager) || 0)));
+        fjWagers[player.id] = w;
         renderFjChips();
         broadcastState();
 
@@ -1048,7 +1062,17 @@
     }
 
     function removePlayer(id) {
+      const target = players.find(p => p.id === id);
+      if (target) {
+        if (target.peerId && connections[target.peerId]) {
+          try { connections[target.peerId].close(); } catch (e) {}
+          delete connections[target.peerId];
+        }
+        showToast(`Dropped ${target.name}`, 'person_remove');
+      }
       players = players.filter(p => p.id !== id);
+      if (buzzedPlayerId === id) buzzedPlayerId = null;
+      if (activeChooserId === id) activeChooserId = players.length ? players[0].id : null;
       renderLobbyPlayers();
       renderPodiums();
       broadcastState();
@@ -1071,13 +1095,13 @@
 
       list.innerHTML = players.map(p => `
         <li class="flex items-center justify-between bg-indigo-950/80 border border-white/10 rounded-xl px-3.5 py-2.5">
-          <div class="flex items-center gap-2 font-medium">
-            <span class="material-symbols-rounded text-emerald-400 text-base">smartphone</span>
-            <span>${escapeHtml(p.name)}</span>
-            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Ready</span>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-rounded text-emerald-400 text-lg">smartphone</span>
+            <span class="font-semibold">${escapeHtml(p.name)}</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Ready</span>
           </div>
-          <button onclick="removePlayer('${p.id}')" class="p-1 rounded-full hover:bg-white/10 text-indigo-300">
-            <span class="material-symbols-rounded text-base">close</span>
+          <button onclick="removePlayer('${p.id}')" class="p-1 rounded-full hover:bg-white/10 text-indigo-300 hover:text-rose-400 transition">
+            <span class="material-symbols-rounded text-lg">close</span>
           </button>
         </li>
       `).join('');
@@ -1089,36 +1113,54 @@
       row.innerHTML = players.map(p => {
         const isChooser = p.id === activeChooserId && timerPhase === 'pick';
         const isBuzzed = p.id === buzzedPlayerId;
+        const isWinner = p.id === roundWinnerId && timerPhase === 'reveal';
         let statusText = '';
-        let borderCls = 'border-white/15';
-        if (isBuzzed) {
-          statusText = 'BUZZED IN';
-          borderCls = 'border-emerald-400 shadow-[0_0_20px_rgba(0,230,118,0.5)] -translate-y-1';
-        } else if (isChooser) {
-          statusText = 'PICKING CLUE';
-          borderCls = 'border-amber-400 shadow-[0_0_18px_rgba(255,204,0,0.4)] -translate-y-0.5';
-        } else if (timerPhase === 'fj-wager') {
-          statusText = fjWagers[p.id] !== undefined ? 'WAGER LOCKED' : 'WAGERING…';
-        } else if (timerPhase === 'fj-answer') {
-          statusText = fjAnswers[p.id] !== undefined ? 'ANSWERED' : 'TYPING…';
-        } else if (p.id === activeChooserId) {
-          statusText = 'LAST WINNER';
-        }
+        if (isWinner) statusText = `WINNER +$${roundWinnerPoints}`;
+        else if (isBuzzed) statusText = buzzedEarly ? 'EARLY BUZZ' : 'BUZZED IN';
+        else if (isChooser) statusText = 'PICKING CLUE';
+        else if (timerPhase === 'fj-wager') statusText = fjWagers[p.id] !== undefined ? 'WAGER LOCKED' : 'WAGERING…';
+        else if (timerPhase === 'fj-answer') statusText = fjAnswers[p.id] !== undefined ? 'ANSWERED' : 'TYPING…';
+        else if (p.id === activeChooserId) statusText = 'LAST WINNER';
+
+        const borderCls = isWinner
+          ? 'border-amber-400 shadow-[0_0_24px_rgba(255,204,0,0.65)] -translate-y-1.5'
+          : isBuzzed
+          ? 'border-emerald-400 shadow-[0_0_24px_rgba(0,230,118,0.6)] -translate-y-1.5'
+          : isChooser
+          ? 'border-amber-400 shadow-[0_0_18px_rgba(255,204,0,0.4)] -translate-y-1'
+          : 'border-white/15';
+
         const scoreStr = p.score < 0 ? `-$${Math.abs(p.score)}` : `$${p.score}`;
         return `
-          <div class="bg-gradient-to-b from-[#1d275c] to-[#101638] border-2 ${borderCls} rounded-2xl px-3 py-2 text-center m3-elev-1 transition-all duration-200">
-            <div class="text-[10px] font-bold tracking-widest uppercase min-h-[14px] ${isBuzzed ? 'text-emerald-300' : isChooser ? 'text-amber-300' : 'text-indigo-300/70'}">${statusText}</div>
-            <div class="text-sm font-bold truncate">${escapeHtml(p.name)}</div>
+          <div class="relative group bg-gradient-to-b from-[#1d275c] to-[#101638] border-2 ${borderCls} rounded-2xl px-3 py-2 text-center m3-elev-1 transition-all duration-200">
+            <button onclick="removePlayer('${p.id}')" title="Drop ${escapeHtml(p.name)}"
+              class="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white opacity-70 hover:opacity-100 transition flex items-center justify-center">
+              <span class="material-symbols-rounded text-xs">close</span>
+            </button>
+            <div class="text-[10px] font-bold tracking-widest uppercase min-h-[14px] ${isWinner ? 'text-amber-300' : isBuzzed ? 'text-emerald-300' : isChooser ? 'text-amber-300' : 'text-indigo-300/70'}">${statusText}</div>
+            <div class="text-sm font-bold truncate px-3">${escapeHtml(p.name)}</div>
             <div class="font-display text-2xl leading-tight ${p.score < 0 ? 'text-rose-400' : 'text-amber-400 gold-glow'}">${scoreStr}</div>
           </div>
         `;
       }).join('');
     }
 
+    function assignDailyDoubles() {
+      dailyDoubles.clear();
+      const allKeys = [];
+      for (let col = 0; col < 5; col++) {
+        for (let row = 0; row < 5; row++) {
+          allKeys.push(`${col}-${row}`);
+        }
+      }
+      shuffle(allKeys).slice(0, 2).forEach(k => dailyDoubles.add(k));
+    }
+
     function startGame() {
       if (players.length === 0) return;
       gameStarted = true;
       usedClues.clear();
+      assignDailyDoubles();
       fjWagers = {};
       fjAnswers = {};
       fjResults = [];
@@ -1129,14 +1171,11 @@
       document.getElementById('fjSection').classList.add('hidden');
       document.getElementById('gameSection').classList.remove('hidden');
       document.getElementById('podiumDock').classList.remove('hidden');
-      document.getElementById('fjJumpBtn').classList.remove('hidden');
-      document.getElementById('fjJumpBtn').classList.add('inline-flex');
-      document.getElementById('syncBtn').classList.remove('hidden');
-      document.getElementById('syncBtn').classList.add('inline-flex');
-      document.getElementById('pauseBtn').classList.remove('hidden');
-      document.getElementById('pauseBtn').classList.add('inline-flex');
-      document.getElementById('resetBtn').classList.remove('hidden');
-      document.getElementById('resetBtn').classList.add('inline-flex');
+      ['fjJumpBtn', 'syncBtn', 'pauseBtn', 'resetBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('inline-flex');
+      });
 
       sfxFanfare();
       renderBoard();
@@ -1145,7 +1184,8 @@
     }
 
     function switchBoardAndReplay() {
-      selectBoard((boardIndex + 1) % BOARDS.length);
+      boardIndex = (boardIndex + 1) % BOARDS.length;
+      selectBoard(boardIndex);
       players.forEach(p => p.score = 0);
       startGame();
     }
@@ -1154,6 +1194,7 @@
       clearTimer();
       stopTypewriter();
       usedClues.clear();
+      dailyDoubles.clear();
       players.forEach(p => p.score = 0);
       fjWagers = {};
       fjAnswers = {};
@@ -1161,6 +1202,9 @@
       gameStarted = false;
       currentClue = null;
       buzzedPlayerId = null;
+      buzzedEarly = false;
+      roundWinnerId = null;
+      roundWinnerPoints = 0;
       timerPhase = 'idle';
 
       document.getElementById('clueModal').classList.add('hidden');
@@ -1170,8 +1214,9 @@
       document.getElementById('podiumDock').classList.add('hidden');
       document.getElementById('lobbySection').classList.remove('hidden');
       ['fjJumpBtn', 'syncBtn', 'pauseBtn', 'resetBtn'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-        document.getElementById(id).classList.remove('inline-flex');
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('inline-flex');
       });
       renderLobbyPlayers();
       broadcastState();
@@ -1182,19 +1227,21 @@
       const board = getActiveBoard();
       let html = '';
       board.categories.forEach(cat => {
-        html += `<div class="bg-gradient-to-b from-[#2b3ab5] via-[#1c2685] to-[#121963] border border-amber-300/35 rounded-xl sm:rounded-2xl p-2 sm:p-3 text-center flex items-center justify-center min-h-[58px] sm:min-h-[72px] m3-elev-2"><span class="font-display text-xs sm:text-base lg:text-lg uppercase tracking-wider leading-tight text-amber-50 drop-shadow">${escapeHtml(cat.title)}</span></div>`;
+        html += `<div class="bg-gradient-to-b from-[#1f2b8a] to-[#0f1654] border-2 border-amber-400/50 rounded-xl p-2 sm:p-3 text-center font-display text-xs sm:text-base lg:text-lg font-bold uppercase tracking-wide flex items-center justify-center min-h-[60px] sm:min-h-[76px] m3-elev-1 text-white">${escapeHtml(cat.title)}</div>`;
       });
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
           const clue = board.categories[col].clues[row];
           const isUsed = usedClues.has(`${col}-${row}`);
-          html += `<button class="clue-tile rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[76px] lg:min-h-[86px] flex items-center justify-center font-display text-lg sm:text-3xl lg:text-4xl text-amber-300 tracking-wide gold-glow" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">${isUsed ? '&nbsp;' : '$' + clue.value}</button>`;
+          html += `<button class="clue-tile rounded-xl font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-amber-400 gold-glow min-h-[68px] sm:min-h-[88px] flex items-center justify-center" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">$${clue.value}</button>`;
         }
       }
       grid.innerHTML = html;
     }
 
-    // Typewriter engine (freezes if player buzzes in early)
+    // =========================================================================
+    // TYPEWRITER ENGINE (Freezes on early buzz-in!)
+    // =========================================================================
     function stopTypewriter() {
       if (typeInterval) clearInterval(typeInterval);
       typeInterval = null;
@@ -1229,18 +1276,18 @@
       timerPhase = phase;
       timerTotal = seconds;
       timeLeft = seconds;
-      let lastWhole = Math.ceil(seconds);
+      lastTickSec = -1;
       onTick(timeLeft, timerTotal);
       broadcastState();
 
       timerInterval = setInterval(() => {
         if (isPaused) return;
         timeLeft -= 0.25;
-        const whole = Math.ceil(timeLeft);
-        if (whole !== lastWhole && whole <= 5 && whole > 0 && phase !== 'reveal') {
+        const ceilSec = Math.ceil(timeLeft);
+        if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastTickSec && (phase === 'buzz' || phase === 'answer' || phase === 'fj-answer')) {
+          lastTickSec = ceilSec;
           sfxTick();
         }
-        lastWhole = whole;
         if (timeLeft <= 0) {
           timeLeft = 0;
           clearTimer();
@@ -1256,11 +1303,14 @@
       isPaused = !isPaused;
       document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume' : 'Pause';
       document.getElementById('pauseIcon').textContent = isPaused ? 'play_arrow' : 'pause';
+      showToast(isPaused ? 'Timers paused' : 'Timers resumed', isPaused ? 'pause' : 'play_arrow');
     }
 
     function enterPickPhase() {
       clearTimer();
       stopTypewriter();
+      roundWinnerId = null;
+      roundWinnerPoints = 0;
       if (usedClues.size >= 25) {
         startFinalJeopardy();
         return;
@@ -1280,11 +1330,15 @@
       clearTimer();
       stopTypewriter();
       usedClues.add(key);
-      sfxTileOpen();
+
+      const isDD = dailyDoubles.has(key);
+      if (isDD) sfxFanfare();
+      else sfxTileOpen();
 
       const cat = getActiveBoard().categories[col];
       const clue = cat.clues[row];
-      currentClue = { col, row, value: clue.value, q: clue.q, a: clue.a, title: cat.title, choices: shuffle(clue.choices) };
+      const effectiveValue = isDD ? clue.value * 2 : clue.value;
+      currentClue = { col, row, value: effectiveValue, isDD, q: clue.q, a: clue.a, title: cat.title, choices: shuffle(clue.choices) };
       currentMultiplier = 1;
       buzzedPlayerId = null;
       buzzedEarly = false;
@@ -1293,16 +1347,20 @@
       wrongAttempts.clear();
       typedIdx = 0;
 
-      document.getElementById('modalMeta').textContent = `${cat.title} — $${clue.value} (Type for $${clue.value * 2}!)`;
+      document.getElementById('modalMeta').textContent = isDD
+        ? `★ DAILY DOUBLE! ★ ${cat.title} — $${effectiveValue} (Type for $${effectiveValue * 2}!)`
+        : `${cat.title} — $${effectiveValue} (Type for $${effectiveValue * 2}!)`;
       document.getElementById('modalAnswerText').textContent = clue.a;
       document.getElementById('modalAnswerBox').classList.add('hidden');
       document.getElementById('modalSubmittedInfo').classList.add('hidden');
       document.getElementById('buzzIndicator').classList.add('hidden');
-      document.getElementById('earlyBuzzBadge').classList.add('hidden');
       document.getElementById('roundWinnerBanner').classList.add('hidden');
-      document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'border-amber-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
+      document.getElementById('earlyBuzzBadge').classList.add('hidden');
       document.getElementById('btnReveal').classList.remove('hidden');
       document.getElementById('clueModal').classList.remove('hidden');
+      const card = document.getElementById('clueModalCard');
+      card.classList.remove('border-emerald-400', 'border-amber-400', 'shadow-[0_0_50px_rgba(0,230,118,0.45)]', 'shadow-[0_0_50px_rgba(255,204,0,0.45)]');
+      card.classList.add('border-amber-400/60');
 
       renderBoard();
       renderPodiums();
@@ -1315,7 +1373,6 @@
       buzzedEarly = false;
       document.getElementById('buzzIndicator').classList.add('hidden');
       document.getElementById('earlyBuzzBadge').classList.add('hidden');
-      document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
       document.getElementById('btnReveal').classList.remove('hidden');
       if (resumeTyping && currentClue && typedIdx < currentClue.q.length) {
         runTypewriter(document.getElementById('modalClueText'), currentClue.q, typedIdx, 4000);
@@ -1341,22 +1398,24 @@
 
       stopTypewriter();
       const clueEl = document.getElementById('modalClueText');
-      if (buzzedEarly) {
+      if (buzzedEarly && currentClue) {
         clueEl.textContent = currentClue.q.slice(0, typedIdx) + ' … [LOCKED]';
       }
 
       document.getElementById('buzzedPlayerName').textContent = p.name;
       document.getElementById('buzzIndicator').classList.remove('hidden');
       document.getElementById('earlyBuzzBadge').classList.toggle('hidden', !buzzedEarly);
-      document.getElementById('clueModalCard').classList.add('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
       document.getElementById('btnReveal').classList.add('hidden');
+      const card = document.getElementById('clueModalCard');
+      card.classList.remove('border-amber-400/60', 'border-amber-400');
+      card.classList.add('border-emerald-400', 'shadow-[0_0_50px_rgba(0,230,118,0.45)]');
       renderPodiums();
 
       startTimer(
         TIME_ANSWER,
         'answer',
         (rem, tot) => {
-          document.getElementById('modalTimerText').textContent = `${p.name} answering on phone: ${formatClock(rem)}`;
+          document.getElementById('modalTimerText').textContent = `${p.name} answering on phone${buzzedEarly ? ' (MUST TYPE)' : ''}: ${formatClock(rem)}`;
           document.getElementById('modalTimerBar').style.width = `${(rem / tot) * 100}%`;
         },
         () => judgeAnswer(false)
@@ -1378,10 +1437,11 @@
         buzzedPlayerId = null;
         buzzedEarly = false;
 
-        document.getElementById('roundWinnerText').textContent = `${p.name} WINS +$${gained}!`;
+        document.getElementById('roundWinnerText').textContent = `${p.name.toUpperCase()} WINS +$${gained}!`;
         document.getElementById('roundWinnerBanner').classList.remove('hidden');
-        document.getElementById('clueModalCard').classList.remove('border-emerald-400', 'shadow-[0_0_40px_rgba(0,230,118,0.45)]');
-        document.getElementById('clueModalCard').classList.add('border-amber-400');
+        const card = document.getElementById('clueModalCard');
+        card.classList.remove('border-emerald-400', 'shadow-[0_0_50px_rgba(0,230,118,0.45)]');
+        card.classList.add('border-amber-400', 'shadow-[0_0_50px_rgba(255,204,0,0.45)]');
 
         renderPodiums();
         revealAnswer(true);
@@ -1391,6 +1451,9 @@
         wrongAttempts.add(p.id);
         buzzedPlayerId = null;
         buzzedEarly = false;
+        const card = document.getElementById('clueModalCard');
+        card.classList.remove('border-emerald-400', 'shadow-[0_0_50px_rgba(0,230,118,0.45)]');
+        card.classList.add('border-amber-400/60');
         renderPodiums();
 
         if (wrongAttempts.size >= players.length) {
@@ -1429,18 +1492,22 @@
       clearTimer();
       stopTypewriter();
       buzzedPlayerId = null;
+      buzzedEarly = false;
+      roundWinnerId = null;
+      roundWinnerPoints = 0;
       document.getElementById('clueModal').classList.add('hidden');
       enterPickPhase();
     }
 
-    // Final Jeopardy
+    // =========================================================================
+    // FINAL JEOPARDY & RESULTS PAGE (Instant clue display!)
+    // =========================================================================
     function startFinalJeopardy() {
       clearTimer();
       stopTypewriter();
       fjWagers = {};
       fjAnswers = {};
       timerPhase = 'fj-wager';
-      sfxFanfare();
 
       document.getElementById('clueModal').classList.add('hidden');
       document.getElementById('gameSection').classList.add('hidden');
@@ -1455,17 +1522,19 @@
       document.getElementById('fjProgressBarWrap').classList.add('hidden');
       document.getElementById('fjProgressText').textContent = 'Players: Lock in your wager on your phone!';
 
+      sfxFanfare();
       renderFjChips();
       renderPodiums();
       broadcastState();
     }
 
     function renderFjChips() {
-      document.getElementById('fjStatusChips').innerHTML = players.map(p => {
+      const container = document.getElementById('fjStatusChips');
+      container.innerHTML = players.map(p => {
         const done = timerPhase === 'fj-wager'
           ? fjWagers[p.id] !== undefined
           : fjAnswers[p.id] !== undefined;
-        return `<div class="px-4 py-1.5 rounded-full text-sm font-bold ${done ? 'bg-emerald-400 text-indigo-950' : 'bg-white/15 text-indigo-100'}">${escapeHtml(p.name)}: ${done ? 'Ready' : 'Waiting…'}</div>`;
+        return `<span class="px-4 py-1.5 rounded-full text-sm font-bold ${done ? 'bg-emerald-400 text-indigo-950' : 'bg-white/10 text-indigo-100'}">${escapeHtml(p.name)}: ${done ? 'Ready' : 'Waiting…'}</span>`;
       }).join('');
       renderPodiums();
     }
@@ -1474,12 +1543,13 @@
       clearTimer();
       players.forEach(p => { if (fjWagers[p.id] === undefined) fjWagers[p.id] = 0; });
       const fj = getActiveBoard().finalJeopardy;
-      document.getElementById('fjClueText').classList.remove('hidden');
+      const fjEl = document.getElementById('fjClueText');
+      fjEl.textContent = fj.q;
+      fjEl.classList.remove('hidden');
       document.getElementById('fjRevealClueBtn').classList.add('hidden');
       document.getElementById('fjFinishBtn').classList.remove('hidden');
       document.getElementById('fjProgressBarWrap').classList.remove('hidden');
 
-      runTypewriter(document.getElementById('fjClueText'), fj.q, 0, 5000);
       startTimer(
         TIME_FJ_ANSWER,
         'fj-answer',
