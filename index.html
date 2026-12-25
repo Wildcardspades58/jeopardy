@@ -5,855 +5,470 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Prime Time Trivia</title>
 
-  <!-- Fonts & Material Icons -->
+  <!-- Fonts: Roboto, Oswald & Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- PeerJS (Serverless WebRTC Multiplayer) & QRCode.js -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif'],
+            display: ['Oswald', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg: #0b1026;
-      --surface: #141b3a;
-      --surface-elevated: #1e2854;
-      --board-blue: #060ce9;
-      --board-blue-hover: #141bff;
+      color-scheme: dark;
       --gold: #ffcc00;
-      --text: #f5f7ff;
-      --text-muted: #a6b0d8;
-      --success: #00c853;
+      --gold-glow: rgba(255, 204, 0, 0.45);
+      --board-blue: #0e166e;
+      --success: #00e676;
       --danger: #ff3d57;
-      --radius: 16px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
+      background:
+        radial-gradient(ellipse at 50% -10%, #2a3999 0%, rgba(30, 40, 110, 0.35) 45%, transparent 70%),
+        radial-gradient(circle at 15% 85%, rgba(0, 229, 255, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 193, 7, 0.09) 0%, transparent 40%),
+        linear-gradient(180deg, #0d1440 0%, #070a1e 100%);
       font-family: 'Roboto', sans-serif;
-      background: radial-gradient(circle at top, #1b2452 0%, var(--bg) 70%);
-      color: var(--text);
+      color: #f5f7ff;
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 165px;
+      padding-bottom: 148px;
     }
-    body.is-mobile { padding-bottom: 24px; }
-
-    h1, h2, h3, .display-font {
-      font-family: 'Oswald', sans-serif;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    body.is-mobile {
+      padding-bottom: 24px;
     }
 
-    .hidden { display: none !important; }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: none;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--gold); color: #111; }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
-    .btn-secondary:hover:not(:disabled) { background: #29366e; }
-    .btn-success { background: var(--success); color: #08180e; }
-    .btn-icon {
-      padding: 9px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-    }
-    .btn-icon:hover { background: rgba(255,255,255,0.16); }
-
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 24px;
-      background: rgba(11, 16, 38, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand .material-icons-round { color: var(--gold); font-size: 28px; }
-    .brand h1 { font-size: 1.35rem; color: var(--gold); }
-    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .room-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      border: 1px solid rgba(255,204,0,0.35);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-    .room-pill span { color: var(--gold); letter-spacing: 0.12em; }
-
-    /* Lobby View */
-    .lobby-wrap {
-      max-width: 1060px;
-      margin: 28px auto;
-      padding: 0 20px 20px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 820px) {
-      .lobby-wrap { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .qr-box {
-      background: #fff;
-      padding: 16px;
-      border-radius: 14px;
-      display: inline-flex;
-      margin: 16px auto;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-    }
-    .qr-center { text-align: center; }
-    .helper-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; margin-top: 8px; }
-    .board-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .board-opt {
-      padding: 12px;
-      border-radius: 12px;
-      border: 2px solid rgba(255,255,255,0.14);
-      background: var(--surface-elevated);
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .board-opt.selected {
-      border-color: var(--gold);
-      background: rgba(255,204,0,0.12);
-    }
-    .board-opt strong { display: block; color: var(--gold); font-size: 0.95rem; }
-    .board-opt span { font-size: 0.78rem; color: var(--text-muted); }
-
-    .player-list {
-      list-style: none;
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .player-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: var(--surface-elevated);
-      border-radius: 12px;
-      font-weight: 500;
-    }
-    .badge {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(0, 200, 83, 0.2);
-      color: #69f0ae;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-left: 8px;
-    }
-    input[type="text"], input[type="number"] {
-      flex: 1;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-    }
-    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--gold); }
-
-    /* Turn Status Strip */
-    .status-strip {
-      max-width: 1280px;
-      margin: 14px auto 0;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .turn-banner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(255, 204, 0, 0.14);
-      border: 1px solid rgba(255, 204, 0, 0.5);
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 0.98rem;
+    .gold-glow {
+      text-shadow: 0 2px 10px rgba(255, 193, 7, 0.45), 0 1px 2px rgba(0, 0, 0, 0.85);
     }
 
-    /* Game Board */
-    .board-wrap { max-width: 1280px; margin: 14px auto 12px; padding: 0 18px; }
-    .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .cat-cell {
-      background: var(--board-blue);
-      border-radius: 10px;
-      padding: 14px 8px;
-      text-align: center;
-      font-family: 'Oswald', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 70px;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3);
-    }
-    .clue-cell {
-      background: var(--board-blue);
-      border: none;
-      border-radius: 10px;
-      color: var(--gold);
-      font-family: 'Oswald', sans-serif;
-      font-size: 1.9rem;
-      font-weight: 700;
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.32), 0 4px 12px rgba(0,0,0,0.28);
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .clue-cell:hover:not(:disabled) { background: var(--board-blue-hover); transform: translateY(-2px); }
-    .clue-cell.used { background: rgba(20, 27, 58, 0.55); color: transparent; box-shadow: none; cursor: default; }
+    .m3-elev-1 { box-shadow: 0 2px 6px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.5); }
+    .m3-elev-2 { box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 2px 4px rgba(0,0,0,0.5); }
+    .m3-elev-3 { box-shadow: 0 14px 36px rgba(0,0,0,0.65), 0 4px 10px rgba(0,0,0,0.5); }
 
-    /* Final Jeopardy Host Section */
-    .fj-wrap {
-      max-width: 900px;
-      margin: 28px auto;
-      padding: 0 20px;
+    /* Shimmering Studio Clue Tiles */
+    .clue-tile {
+      background: linear-gradient(155deg, #1f2d9c 0%, #101754 58%, #0b103d 100%);
+      border: 1.5px solid rgba(255, 213, 79, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -4px 10px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+      overflow: hidden;
     }
-    .fj-card {
-      background: var(--board-blue);
-      border-radius: 24px;
-      padding: 36px 28px;
-      text-align: center;
-      border: 3px solid var(--gold);
-      box-shadow: var(--shadow);
+    .clue-tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
     }
-    .fj-cat {
-      font-family: 'Oswald', sans-serif;
-      font-size: 2.2rem;
-      color: var(--gold);
-      margin: 10px 0 18px;
+    .clue-tile:hover:not(:disabled)::after {
+      transform: translateX(100%);
     }
-    .fj-clue {
-      font-family: 'Oswald', sans-serif;
-      font-size: clamp(1.6rem, 3.6vw, 2.5rem);
-      line-height: 1.28;
-      margin: 18px 0;
-      text-transform: uppercase;
+    .clue-tile:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03);
+      background: linear-gradient(155deg, #2d3ec4 0%, #1a237e 65%, #111859 100%);
+      box-shadow: 0 10px 26px rgba(255, 193, 7, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border-color: rgba(255, 213, 79, 0.9);
     }
-    .fj-status-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin: 18px 0;
+    .clue-tile:active:not(:disabled) {
+      transform: scale(0.97);
     }
-    .fj-chip {
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-    .fj-chip.done {
-      background: var(--success);
-      color: #062111;
+    .clue-tile:disabled {
+      background: rgba(10, 14, 42, 0.45);
+      border-color: rgba(255, 255, 255, 0.04);
+      box-shadow: none;
+      color: transparent;
+      cursor: default;
     }
 
-    /* Final Results / Scores Page */
-    .results-wrap {
-      max-width: 900px;
-      margin: 28px auto;
-      padding: 0 20px 40px;
-      text-align: center;
-    }
-    .winner-banner {
-      background: linear-gradient(135deg, #27326e 0%, #141b3a 100%);
-      border: 2px solid var(--gold);
-      border-radius: 24px;
-      padding: 30px 24px;
-      box-shadow: 0 0 36px rgba(255, 204, 0, 0.25);
-      margin-bottom: 24px;
-    }
-    .winner-banner h2 { font-size: 1.3rem; color: var(--gold); }
-    .winner-name { font-family: 'Oswald', sans-serif; font-size: 3rem; margin: 6px 0; }
-    .winner-score { font-family: 'Oswald', sans-serif; font-size: 2.2rem; color: var(--gold); }
-    .standings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      text-align: left;
-      margin-bottom: 24px;
-    }
-    .standing-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 16px 20px;
-    }
-    .standing-row.first { border-color: var(--gold); background: rgba(255,204,0,0.08); }
-    .rank-num {
-      font-family: 'Oswald', sans-serif;
-      font-size: 1.6rem;
-      color: var(--gold);
-      width: 38px;
-      text-align: center;
-    }
-    .standing-info { flex: 1; }
-    .standing-name { font-weight: 700; font-size: 1.15rem; }
-    .standing-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
-    .standing-score { font-family: 'Oswald', sans-serif; font-size: 1.9rem; color: var(--gold); }
-    .standing-score.neg { color: #ff6b81; }
-
-    /* ALWAYS-VISIBLE PODIUM DOCK */
-    .podium-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 150;
-      background: linear-gradient(180deg, rgba(11,16,38,0.92) 0%, #070a18 100%);
-      border-top: 2px solid rgba(255, 204, 0, 0.35);
-      padding: 10px 18px 14px;
-      backdrop-filter: blur(12px);
-    }
-    .podium-row {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .podium-card {
-      background: linear-gradient(180deg, #1b2554 0%, #101633 100%);
-      border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .podium-card.active-chooser {
-      border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 204, 0, 0.4);
-      transform: translateY(-3px);
-    }
-    .podium-card.buzzed {
-      border-color: var(--success);
-      box-shadow: 0 0 22px rgba(0, 200, 83, 0.55);
-      transform: translateY(-4px);
-    }
-    .podium-status {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      min-height: 14px;
-      margin-bottom: 2px;
-    }
-    .podium-card.active-chooser .podium-status { color: var(--gold); }
-    .podium-card.buzzed .podium-status { color: #69f0ae; }
-    .podium-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .podium-score { font-family: 'Oswald', sans-serif; font-size: 1.75rem; color: var(--gold); line-height: 1.1; margin-top: 2px; }
-    .podium-score.neg { color: #ff6b81; }
-
-    /* Full-Screen Clue Modal */
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 132px;
-      background: rgba(5, 8, 22, 0.94);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-    .clue-modal {
-      width: 100%;
-      max-width: 920px;
-      background: var(--board-blue);
-      border-radius: 22px;
-      padding: 28px 28px 22px;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-      border: 3px solid rgba(255,204,0,0.55);
-      max-height: 100%;
-      overflow-y: auto;
-    }
-    .clue-meta { font-family: 'Oswald', sans-serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 12px; }
-    .clue-text { font-family: 'Oswald', sans-serif; font-size: clamp(1.5rem, 3.6vw, 2.55rem); line-height: 1.25; margin: 12px 0 18px; text-transform: uppercase; min-height: 2.6em; }
+    /* Typewriter cursor */
     .cursor {
       display: inline-block;
       width: 10px;
-      height: 0.95em;
+      height: 0.92em;
       background: var(--gold);
-      margin-left: 4px;
+      margin-left: 5px;
       vertical-align: middle;
-      animation: blink 0.8s steps(2, start) infinite;
+      animation: blink 0.75s steps(2, start) infinite;
     }
     @keyframes blink { to { visibility: hidden; } }
-    .answer-box {
-      background: rgba(0, 0, 0, 0.35);
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin: 12px auto;
-      max-width: 640px;
-    }
-    .answer-box .label { font-size: 0.78rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; }
-    .answer-box .val { font-size: 1.45rem; font-weight: 700; margin-top: 2px; }
-    .submitted-pill {
-      display: inline-block;
-      margin: 6px 0;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.16);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-    .modal-progress { width: 100%; height: 10px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; margin: 14px 0 10px; }
-    .modal-progress > div { height: 100%; background: var(--gold); transition: width 0.25s linear; }
-    .buzz-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: var(--success);
-      color: #062111;
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-    }
-    .modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
-    /* Mobile Controller View */
-    .mobile-wrap {
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 14px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    /* Tactile Mobile Buzzer */
     .buzzer-btn {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 8px solid rgba(255,255,255,0.25);
-      background: radial-gradient(circle at 30% 30%, #ff5c72, var(--danger));
-      color: #fff;
-      font-family: 'Oswald', sans-serif;
-      font-size: 2.4rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      margin: 20px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 14px 36px rgba(255, 61, 87, 0.5);
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
     }
-    .buzzer-btn:active:not(:disabled) { transform: scale(0.93); }
-    .buzzer-btn:disabled { background: #2f385e; box-shadow: none; color: #8892be; cursor: not-allowed; }
-    .buzzer-btn.ready {
-      background: radial-gradient(circle at 30% 30%, #34eb7a, var(--success));
-      color: #05210f;
-      box-shadow: 0 14px 36px rgba(0, 200, 83, 0.55);
+    .buzzer-btn:active:not(:disabled) {
+      transform: scale(0.93) translateY(6px);
     }
-    .mobile-turn-banner {
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(255, 204, 0, 0.18);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 10px;
-      font-size: 0.92rem;
+    .buzzer-ready {
+      background: radial-gradient(circle at 35% 30%, #69f0ae 0%, #00c853 70%, #007e33 100%);
+      box-shadow: 0 12px 0 #004d20, 0 18px 36px rgba(0, 230, 118, 0.45);
+      animation: pulse-ring-green 1.5s infinite;
+      color: #04210f;
     }
-    .mobile-turn-banner.watching {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
-      color: var(--text-muted);
+    .buzzer-locked {
+      background: radial-gradient(circle at 35% 30%, #455a64 0%, #263238 100%);
+      box-shadow: 0 8px 0 #102027, 0 12px 24px rgba(0,0,0,0.4);
+      opacity: 0.7;
+      color: #b0bec5;
     }
-    .mobile-picker-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      max-height: 55vh;
-      overflow-y: auto;
-      text-align: left;
+    @keyframes pulse-ring-green {
+      0% { box-shadow: 0 12px 0 #004d20, 0 0 0 0 rgba(0, 230, 118, 0.6); }
+      70% { box-shadow: 0 12px 0 #004d20, 0 0 0 22px rgba(0, 230, 118, 0); }
+      100% { box-shadow: 0 12px 0 #004d20, 0 0 0 0 rgba(0, 230, 118, 0); }
     }
-    .mobile-cat-group { background: var(--surface-elevated); border-radius: 12px; padding: 10px; }
-    .mobile-cat-title { font-family: 'Oswald', sans-serif; font-size: 0.95rem; color: var(--gold); margin-bottom: 6px; letter-spacing: 0.04em; }
-    .mobile-val-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .mobile-val-btn {
-      background: var(--board-blue);
-      color: var(--gold);
-      border: none;
-      border-radius: 8px;
-      padding: 10px 2px;
-      font-family: 'Oswald', sans-serif;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
+
+    @keyframes modal-pop {
+      from { opacity: 0; transform: scale(0.94) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .mobile-val-btn:disabled { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.2); cursor: not-allowed; }
-    .mobile-answer-panel { margin-top: 12px; text-align: left; display: flex; flex-direction: column; gap: 10px; }
-    .mode-choice-btn {
+    .animate-pop {
+      animation: modal-pop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      padding: 15px;
-      border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.16);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
     }
-    .mode-choice-btn.double { border-color: var(--gold); background: rgba(255,204,0,0.12); }
-    .mode-choice-btn small { color: var(--text-muted); font-weight: 400; font-size: 0.82rem; }
-    .mc-option-btn {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: var(--board-blue);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.96rem;
-      text-align: left;
-      cursor: pointer;
-    }
-    .mc-option-btn:hover { background: var(--board-blue-hover); }
   </style>
 </head>
-<body>
+<body class="selection:bg-amber-400 selection:text-indigo-950">
+  <canvas id="confetti-canvas"></canvas>
 
-  <!-- ================= HOST VIEW ================= -->
+  <!-- Global Toast Notification -->
+  <div id="toast" class="fixed bottom-40 left-1/2 -translate-x-1/2 z-[180] hidden items-center gap-2.5 bg-slate-900/95 border border-amber-400/30 text-white px-5 py-3 rounded-2xl m3-elev-3 text-sm font-medium backdrop-blur-md">
+    <span class="material-symbols-rounded text-amber-400 text-lg" id="toast-icon">info</span>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. HOST VIEW (TV / DESKTOP DASHBOARD)                                 -->
+  <!-- ===================================================================== -->
   <div id="hostView">
-    <header class="topbar">
-      <div class="brand">
-        <span class="material-icons-round">quiz</span>
-        <h1>Prime Time Trivia</h1>
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-[#0d1342]/92 backdrop-blur-md border-b border-amber-300/15 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-indigo-950 flex items-center justify-center m3-elev-1 shrink-0">
+          <span class="material-symbols-rounded text-2xl font-bold">quiz</span>
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl tracking-wide text-amber-400 gold-glow leading-none">PRIME TIME TRIVIA</h1>
+          <p class="text-[11px] text-indigo-200/80 tracking-wider uppercase mt-0.5">Live Studio Edition</p>
+        </div>
       </div>
-      <div class="topbar-controls">
-        <div class="room-pill">ROOM: <span id="roomCodeText">----</span></div>
-        <button id="fjJumpBtn" class="btn btn-secondary hidden" onclick="startFinalJeopardy()">
-          <span class="material-icons-round">emoji_events</span> Final Jeopardy
+
+      <div class="flex items-center flex-wrap gap-2">
+        <div class="flex items-center gap-2 bg-indigo-950/90 border border-amber-400/40 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold m3-elev-1">
+          <span class="material-symbols-rounded text-amber-400 text-base">qr_code_2</span>
+          <span>ROOM: <strong id="roomCodeText" class="text-amber-300 tracking-[0.2em] font-mono">----</strong></span>
+        </div>
+
+        <button id="fjJumpBtn" onclick="startFinalJeopardy()" class="hidden items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-indigo-950 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition m3-elev-1">
+          <span class="material-symbols-rounded text-base">emoji_events</span> Final Jeopardy
         </button>
-        <button id="syncBtn" class="btn btn-secondary hidden" onclick="forceResyncAll()" title="Push live state to all phones">
-          <span class="material-icons-round">sync</span> Re-sync Phones
+
+        <button id="syncBtn" onclick="forceResyncAll()" class="hidden items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">
+          <span class="material-symbols-rounded text-base">sync</span> Re-sync Phones
         </button>
-        <button id="pauseBtn" class="btn btn-secondary hidden" onclick="togglePause()">
-          <span class="material-icons-round">pause</span>
+
+        <button id="pauseBtn" onclick="togglePause()" class="hidden items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">
+          <span class="material-symbols-rounded text-base" id="pauseIcon">pause</span>
           <span id="pauseBtnLabel">Pause</span>
         </button>
-        <button class="btn btn-icon" title="Toggle Sound" onclick="toggleMute()">
-          <span id="muteIcon" class="material-icons-round">volume_up</span>
+
+        <button onclick="toggleMute()" title="Toggle Sound" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition flex items-center justify-center">
+          <span id="muteIcon" class="material-symbols-rounded text-xl">volume_up</span>
         </button>
-        <button id="resetBtn" class="btn btn-secondary hidden" onclick="resetGame()">
-          <span class="material-icons-round">restart_alt</span> Lobby
+
+        <button id="resetBtn" onclick="resetGame()" class="hidden items-center gap-1 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition">
+          <span class="material-symbols-rounded text-base">restart_alt</span> Lobby
         </button>
       </div>
     </header>
 
-    <!-- LOBBY -->
-    <section id="lobbySection" class="lobby-wrap">
-      <div class="card qr-center">
-        <h2>Scan to Join on Your Phone</h2>
-        <p class="helper-text">Every player joins from their phone. Enter your name to take a podium.</p>
-        <div class="qr-box" id="qrContainer"></div>
-        <p class="helper-text" id="joinUrlDisplay" style="word-break:break-all; font-size:0.8rem;"></p>
+    <!-- LOBBY SECTION -->
+    <section id="lobbySection" class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-[#141b4d]/90 border border-white/15 rounded-3xl p-6 text-center m3-elev-3">
+        <h2 class="font-display text-2xl text-amber-400 tracking-wide">Scan to Join on Your Phone</h2>
+        <p class="text-sm text-indigo-200 mt-1">Every player joins from their phone, enters their name, and takes a podium.</p>
+
+        <div class="bg-white p-4 rounded-2xl inline-flex my-5 m3-elev-2" id="qrContainer"></div>
+
+        <p id="joinUrlDisplay" class="text-xs text-indigo-300/80 break-all bg-black/25 rounded-xl p-2.5 font-mono"></p>
       </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>Podiums Claimed (<span id="playerCount">0</span>)</h2>
-          <span class="helper-text" id="hostStatus" style="margin:0;">Connecting room…</span>
+      <div class="bg-[#141b4d]/90 border border-white/15 rounded-3xl p-6 m3-elev-3 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-2xl text-white">Podiums (<span id="playerCount" class="text-amber-400">0</span>)</h2>
+          <span id="hostStatus" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">Connecting…</span>
         </div>
 
-        <ul id="lobbyPlayerList" class="player-list">
-          <li class="helper-text">Waiting for players to scan the QR code and enter their names…</li>
+        <ul id="lobbyPlayerList" class="space-y-2 max-h-52 overflow-y-auto flex-1 pr-1">
+          <li class="text-sm text-indigo-300/80 italic py-4 text-center">Waiting for players to scan the QR code and enter their names…</li>
         </ul>
 
-        <div class="helper-text" style="margin-top:16px; font-weight:700; color:var(--text);">Select Question Board:</div>
-        <div class="board-selector">
-          <button class="board-opt selected" id="optBoard0" onclick="selectBoard(0)">
-            <strong>Board 1: Classic Mix</strong>
-            <span>History, Politics, Geography, Pop Culture, Tech</span>
-          </button>
-          <button class="board-opt" id="optBoard1" onclick="selectBoard(1)">
-            <strong>Board 2: Movies &amp; Hits</strong>
-            <span>2000s &amp; pre-2000s movies, music, TV &amp; pop culture</span>
-          </button>
+        <div class="mt-4 pt-4 border-t border-white/10">
+          <p class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">Select Question Board:</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="optBoard0" onclick="selectBoard(0)" class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition">
+              <strong class="block text-amber-300 text-sm">Board 1: Classic Mix</strong>
+              <span class="text-[11px] text-indigo-200/80">History, Politics, Geography, Pop Culture, Tech</span>
+            </button>
+            <button id="optBoard1" onclick="selectBoard(1)" class="p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition">
+              <strong class="block text-amber-300 text-sm">Board 2: Movies &amp; Hits</strong>
+              <span class="text-[11px] text-indigo-200/80">2000s &amp; pre-2000s movies, music, TV &amp; culture</span>
+            </button>
+          </div>
         </div>
 
-        <div style="margin-top:18px;">
-          <button id="startGameBtn" class="btn btn-primary" style="width:100%;" onclick="startGame()" disabled>
-            <span class="material-icons-round">play_arrow</span> Start Game (Waiting for Players)
-          </button>
-        </div>
+        <button id="startGameBtn" onclick="startGame()" disabled
+          class="mt-5 w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-45 disabled:cursor-not-allowed text-indigo-950 font-bold text-lg py-3.5 rounded-2xl m3-elev-2 transition flex items-center justify-center gap-2">
+          <span class="material-symbols-rounded">play_arrow</span>
+          <span>Start Game (Waiting for Players)</span>
+        </button>
       </div>
     </section>
 
-    <!-- GAME BOARD -->
-    <section id="gameSection" class="hidden">
-      <div class="status-strip">
-        <div class="turn-banner" id="turnBanner">
-          <span class="material-icons-round">stars</span>
+    <!-- GAME BOARD SECTION -->
+    <section id="gameSection" class="hidden max-w-[1440px] mx-auto px-2 sm:px-5 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/50 text-amber-300 px-4 py-2 rounded-full font-bold text-sm m3-elev-1">
+          <span class="material-symbols-rounded text-lg">stars</span>
           <span id="turnBannerText">Waiting for player to select a clue…</span>
         </div>
-        <span class="helper-text" style="margin:0;">No timer — pick from phone (or click any tile here as backup)</span>
+        <span class="text-xs text-indigo-200/80">No timer — pick from phone (or click any tile here as backup)</span>
       </div>
 
-      <div class="board-wrap">
-        <div id="boardGrid" class="board"></div>
-      </div>
+      <div id="boardGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2.5 lg:gap-3 w-full"></div>
     </section>
 
     <!-- FINAL JEOPARDY SECTION -->
-    <section id="fjSection" class="fj-wrap hidden">
-      <div class="fj-card">
-        <div style="font-size:0.9rem; letter-spacing:0.14em; color:var(--text-muted); text-transform:uppercase;">Final Jeopardy</div>
-        <div class="fj-cat" id="fjCategoryText">CATEGORY</div>
-        <div class="fj-clue hidden" id="fjClueText"></div>
+    <section id="fjSection" class="hidden max-w-4xl mx-auto px-4 py-8">
+      <div class="bg-gradient-to-b from-[#1a247a] to-[#0f164d] border-2 border-amber-400 rounded-3xl p-8 text-center m3-elev-3 animate-pop">
+        <div class="inline-flex items-center gap-2 bg-amber-400 text-indigo-950 px-5 py-1.5 rounded-full font-display text-xl tracking-wider mb-3">
+          <span class="material-symbols-rounded">emoji_events</span> FINAL JEOPARDY
+        </div>
+        <div id="fjCategoryText" class="font-display text-3xl sm:text-4xl text-amber-300 gold-glow mb-4">CATEGORY</div>
+        <div id="fjClueText" class="hidden font-display text-2xl sm:text-4xl text-white leading-snug my-6 min-h-[3em]"></div>
 
-        <div id="fjProgressText" class="helper-text" style="color:var(--gold); font-weight:700; font-size:1rem;"></div>
-        <div class="modal-progress" id="fjProgressBarWrap" style="max-width:600px; margin:14px auto;">
-          <div id="fjTimerBar" style="width:100%"></div>
+        <p id="fjProgressText" class="text-amber-300 font-bold text-base mb-2"></p>
+        <div id="fjProgressBarWrap" class="hidden max-w-lg mx-auto h-3 bg-white/15 rounded-full overflow-hidden mb-5">
+          <div id="fjTimerBar" class="h-full bg-amber-400 transition-all duration-200" style="width:100%"></div>
         </div>
 
-        <div class="fj-status-grid" id="fjStatusChips"></div>
+        <div id="fjStatusChips" class="flex flex-wrap justify-center gap-2.5 my-5"></div>
 
-        <div class="modal-actions">
-          <button id="fjRevealClueBtn" class="btn btn-primary" onclick="startFjAnswerPhase()">Reveal Final Clue Now</button>
-          <button id="fjFinishBtn" class="btn btn-success hidden" onclick="finishFinalJeopardy()">Score &amp; Show Results</button>
+        <div class="flex flex-wrap justify-center gap-3 mt-4">
+          <button id="fjRevealClueBtn" onclick="startFjAnswerPhase()" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-full m3-elev-1 transition">
+            Reveal Final Clue Now
+          </button>
+          <button id="fjFinishBtn" onclick="finishFinalJeopardy()" class="hidden bg-emerald-500 hover:bg-emerald-400 text-indigo-950 font-bold px-6 py-3 rounded-full m3-elev-1 transition">
+            Score &amp; Show Results
+          </button>
         </div>
       </div>
     </section>
 
     <!-- FINAL RESULTS / SCORES PAGE -->
-    <section id="resultsSection" class="results-wrap hidden">
-      <div class="winner-banner">
-        <h2>Champion</h2>
-        <div class="winner-name" id="winnerName">Player</div>
-        <div class="winner-score" id="winnerScore">$0</div>
-        <p class="helper-text" id="fjResultSummary" style="margin-top:8px;"></p>
+    <section id="resultsSection" class="hidden max-w-3xl mx-auto px-4 py-8 text-center">
+      <div class="bg-gradient-to-br from-[#27326e] to-[#121842] border-2 border-amber-400 rounded-3xl p-8 m3-elev-3 mb-6 animate-pop">
+        <span class="material-symbols-rounded text-5xl text-amber-400 mb-1">trophy</span>
+        <h2 class="font-display text-xl text-amber-300 tracking-widest">CHAMPION</h2>
+        <div id="winnerName" class="font-display text-5xl sm:text-6xl text-white my-2">Player</div>
+        <div id="winnerScore" class="font-display text-4xl text-amber-400 gold-glow">$0</div>
+        <p id="fjResultSummary" class="text-sm text-indigo-200 mt-3"></p>
       </div>
 
-      <div class="standings-list" id="standingsList"></div>
+      <div id="standingsList" class="space-y-3 text-left mb-6"></div>
 
-      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="switchBoardAndReplay()">
-          <span class="material-icons-round">swap_horiz</span> Play Other Board
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="switchBoardAndReplay()" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-6 py-3 rounded-full flex items-center gap-2 m3-elev-2 transition">
+          <span class="material-symbols-rounded">swap_horiz</span> Play Other Board
         </button>
-        <button class="btn btn-secondary" onclick="resetGame()">
-          <span class="material-icons-round">restart_alt</span> Back to Lobby
+        <button onclick="resetGame()" class="bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition">
+          <span class="material-symbols-rounded">restart_alt</span> Back to Lobby
         </button>
       </div>
     </section>
 
-    <!-- ALWAYS-VISIBLE PODIUMS & SCORES -->
-    <footer id="podiumDock" class="podium-dock hidden">
-      <div id="podiumRow" class="podium-row"></div>
+    <!-- ALWAYS-VISIBLE PODIUM DOCK -->
+    <footer id="podiumDock" class="hidden fixed bottom-0 left-0 right-0 z-[140] bg-gradient-to-t from-[#070a18] via-[#0c1230]/95 to-[#0c1230]/85 border-t-2 border-amber-400/35 px-3 sm:px-6 py-2.5 backdrop-blur-md">
+      <div id="podiumRow" class="max-w-[1360px] mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
     </footer>
   </div>
 
-  <!-- ================= CLUE MODAL ================= -->
-  <div id="clueModal" class="modal-backdrop hidden">
-    <div class="clue-modal">
-      <div class="clue-meta" id="modalMeta">CATEGORY — $200</div>
+  <!-- ===================================================================== -->
+  <!-- 2. ACTIVE CLUE MODAL (Leaves bottom podium dock visible)              -->
+  <!-- ===================================================================== -->
+  <div id="clueModal" class="hidden fixed top-0 left-0 right-0 bottom-[112px] z-[100] bg-[#050816]/94 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-gradient-to-b from-[#1a247a] to-[#0f164d] border-2 border-amber-400/60 rounded-3xl max-w-4xl w-full p-5 sm:p-8 text-center m3-elev-3 animate-pop max-h-full overflow-y-auto">
+      <div id="modalMeta" class="font-display text-lg sm:text-xl text-amber-300 tracking-wider mb-3">CATEGORY — $200</div>
 
-      <div id="buzzIndicator" class="buzz-indicator hidden">
-        <span class="material-icons-round">bolt</span>
-        <span id="buzzedPlayerName">Player</span> BUZZED IN!
+      <div id="buzzIndicator" class="hidden inline-flex items-center gap-2 bg-emerald-400 text-indigo-950 font-black px-5 py-1.5 rounded-full text-base mb-3 animate-pop">
+        <span class="material-symbols-rounded">bolt</span>
+        <span><span id="buzzedPlayerName">Player</span> BUZZED IN!</span>
       </div>
 
-      <div class="clue-text" id="modalClueText"></div>
+      <div id="modalClueText" class="font-display text-2xl sm:text-4xl lg:text-5xl text-white uppercase leading-snug my-4 min-h-[2.6em]"></div>
 
-      <div id="modalSubmittedInfo" class="submitted-pill hidden"></div>
+      <div id="modalSubmittedInfo" class="hidden inline-block bg-white/15 border border-white/20 rounded-full px-4 py-1.5 text-sm font-medium my-2"></div>
 
-      <div id="modalAnswerBox" class="answer-box hidden">
-        <div class="label">Correct Answer</div>
-        <div class="val" id="modalAnswerText">Answer</div>
+      <div id="modalAnswerBox" class="hidden bg-emerald-950/75 border border-emerald-400/60 rounded-2xl p-4 my-4 max-w-xl mx-auto animate-pop">
+        <div class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Correct Answer</div>
+        <div id="modalAnswerText" class="font-display text-2xl sm:text-3xl text-emerald-200 mt-1">Answer</div>
       </div>
 
-      <div class="modal-progress">
-        <div id="modalTimerBar" style="width:100%"></div>
+      <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden mt-5 mb-2">
+        <div id="modalTimerBar" class="h-full bg-amber-400 transition-all duration-200" style="width:100%"></div>
       </div>
-      <div id="modalTimerText" style="font-weight:700; color:var(--gold); margin-bottom:4px;">Reading clue…</div>
+      <div id="modalTimerText" class="font-bold text-amber-300 text-sm mb-3">Reading clue…</div>
 
-      <div class="modal-actions">
-        <button id="btnReveal" class="btn btn-secondary" onclick="revealAnswer(false)">Reveal Now</button>
-        <button id="btnSkip" class="btn btn-secondary" onclick="closeClueAndContinue()">Skip to Board</button>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="btnReveal" onclick="revealAnswer(false)" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold px-5 py-2.5 rounded-full text-sm transition">Reveal Now</button>
+        <button id="btnSkip" onclick="closeClueAndContinue()" class="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-full text-sm font-semibold transition">Skip to Board</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MOBILE CONTROLLER VIEW ================= -->
-  <div id="mobileView" class="mobile-wrap hidden">
+  <!-- ===================================================================== -->
+  <!-- 3. MOBILE CONTROLLER VIEW                                             -->
+  <!-- ===================================================================== -->
+  <div id="mobileView" class="hidden max-w-md mx-auto p-4 min-h-screen flex flex-col justify-center">
     <!-- Join Card -->
-    <div class="card" id="mobileJoinCard">
-      <div class="brand" style="justify-content:center; margin-bottom:14px;">
-        <span class="material-icons-round">quiz</span>
-        <h1>Join Game</h1>
+    <div id="mobileJoinCard" class="bg-[#18205b] border border-white/15 rounded-3xl p-6 m3-elev-3 animate-pop">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400 text-indigo-950 flex items-center justify-center m3-elev-2 mb-2">
+          <span class="material-symbols-rounded text-3xl font-bold">bolt</span>
+        </div>
+        <h1 class="font-display text-3xl text-amber-400 tracking-wide">JOIN GAME</h1>
+        <p class="text-xs text-indigo-200 mt-1">Enter your name to join room <strong id="mobileRoomDisplay" class="text-amber-300 font-mono"></strong></p>
       </div>
-      <p class="helper-text" style="text-align:center; margin-bottom:16px;">Enter your name to join room <strong id="mobileRoomDisplay" style="color:var(--gold);"></strong>.</p>
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <input type="text" id="mobileNameInput" placeholder="Your name" maxlength="18" autocomplete="name" />
-        <input type="text" id="mobileRoomInput" placeholder="4-letter room code" maxlength="4" style="text-transform:uppercase;" />
-        <button class="btn btn-primary" onclick="joinRoomFromMobile()">
-          <span class="material-icons-round">login</span> Join Game
+
+      <div class="space-y-3">
+        <input id="mobileNameInput" type="text" placeholder="Your name" maxlength="18" autocomplete="name"
+          class="w-full bg-indigo-950/90 border border-white/20 focus:border-amber-400 rounded-2xl px-4 py-3.5 text-center text-lg font-medium outline-none" />
+        <input id="mobileRoomInput" type="text" placeholder="4-letter room code" maxlength="4"
+          class="w-full bg-indigo-950/90 border border-white/20 focus:border-amber-400 rounded-2xl px-4 py-3 text-center font-mono text-2xl tracking-[0.2em] uppercase outline-none" />
+        <button onclick="joinRoomFromMobile()" class="w-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold text-lg py-3.5 rounded-2xl m3-elev-2 transition flex items-center justify-center gap-2">
+          <span class="material-symbols-rounded">login</span> Join Game
         </button>
-        <p id="mobileJoinError" class="helper-text" style="color:var(--danger); text-align:center;"></p>
+        <p id="mobileJoinError" class="text-center text-xs text-rose-400 min-h-[16px]"></p>
       </div>
     </div>
 
     <!-- Play Card -->
-    <div class="card hidden" id="mobilePlayCard" style="text-align:center;">
-      <div id="mobileTurnBanner" class="mobile-turn-banner hidden"></div>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <h2 id="mobilePlayerLabel" style="font-size:1.2rem;">Player</h2>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="requestSync()">
-          <span class="material-icons-round" style="font-size:16px;">sync</span> Sync
+    <div id="mobilePlayCard" class="hidden bg-[#18205b] border border-white/15 rounded-3xl p-5 m3-elev-3 text-center">
+      <div id="mobileTurnBanner" class="hidden bg-amber-400/20 border border-amber-400/60 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl mb-3"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="mobilePlayerLabel" class="font-display text-2xl text-white">Player</h2>
+        <button onclick="requestSync()" class="flex items-center gap-1 bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-xs font-semibold">
+          <span class="material-symbols-rounded text-sm">sync</span> Sync
         </button>
       </div>
-      <div class="podium-score" id="mobileScore" style="font-size:1.9rem; margin:4px 0;">$0</div>
-      <p id="mobileStateText" class="helper-text">Connected! Waiting for the host to start…</p>
+      <div id="mobileScore" class="font-display text-4xl text-amber-400 gold-glow my-1">$0</div>
+      <p id="mobileStateText" class="text-xs text-indigo-200 mb-3">Connected! Waiting for host to start…</p>
 
-      <!-- 1. Category/Points Board -->
-      <div id="mobilePickerContainer" class="mobile-picker-grid hidden"></div>
+      <!-- Live Board Picker (Visible to all players during pick phase) -->
+      <div id="mobilePickerContainer" class="hidden space-y-2 max-h-[55vh] overflow-y-auto text-left pr-1"></div>
 
-      <!-- 2. Buzzer Button -->
-      <button id="buzzerBtn" class="buzzer-btn" onclick="sendBuzz()" disabled>WAIT</button>
+      <!-- Huge Tactile Buzzer -->
+      <button id="buzzerBtn" onclick="sendBuzz()" disabled
+        class="buzzer-btn buzzer-locked w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/25">
+        WAIT
+      </button>
 
-      <!-- 3. First-to-Buzz Choice -->
-      <div id="mobileAnswerChoicePanel" class="mobile-answer-panel hidden">
-        <button class="mode-choice-btn double" onclick="chooseAnswerMode('type')">
-          <span>Type Answer (DOUBLE POINTS!)</span>
-          <small id="doublePointsHint">Worth $400</small>
+      <!-- First-to-Buzz Choice: Type (2x) vs Multiple Choice (1x) -->
+      <div id="mobileAnswerChoicePanel" class="hidden space-y-2.5 text-left mt-3">
+        <button onclick="chooseAnswerMode('type')" class="w-full p-4 rounded-2xl border-2 border-amber-400 bg-amber-400/15 hover:bg-amber-400/25 text-center transition">
+          <strong class="block text-amber-300 text-base">Type Answer (DOUBLE POINTS!)</strong>
+          <small id="doublePointsHint" class="text-indigo-200 text-xs">Worth $400</small>
         </button>
-        <button class="mode-choice-btn" onclick="chooseAnswerMode('mc')">
-          <span>Multiple Choice (Standard Points)</span>
-          <small id="standardPointsHint">Worth $200</small>
+        <button onclick="chooseAnswerMode('mc')" class="w-full p-4 rounded-2xl border-2 border-white/20 bg-white/10 hover:bg-white/15 text-center transition">
+          <strong class="block text-white text-base">Multiple Choice (Standard Points)</strong>
+          <small id="standardPointsHint" class="text-indigo-200 text-xs">Worth $200</small>
         </button>
       </div>
 
-      <!-- 4. Typed Answer Input -->
-      <div id="mobileTypePanel" class="mobile-answer-panel hidden">
-        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Type your answer for DOUBLE POINTS:</p>
-        <input type="text" id="mobileTypedAnswer" placeholder="Type answer here…" autocomplete="off" />
-        <button class="btn btn-primary" style="width:100%;" onclick="submitTypedAnswer()">Submit Answer</button>
+      <!-- Typed Answer Input -->
+      <div id="mobileTypePanel" class="hidden space-y-2.5 text-left mt-3">
+        <p class="text-xs font-bold text-amber-300">Type your answer for DOUBLE POINTS:</p>
+        <input id="mobileTypedAnswer" type="text" placeholder="Type answer here…" autocomplete="off"
+          onkeydown="if(event.key==='Enter') submitTypedAnswer()"
+          class="w-full bg-indigo-950 border border-amber-400/50 rounded-xl px-4 py-3 text-base outline-none" />
+        <button onclick="submitTypedAnswer()" class="w-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold py-3 rounded-xl">Submit Answer</button>
       </div>
 
-      <!-- 5. Multiple Choice Options -->
-      <div id="mobileMcPanel" class="mobile-answer-panel hidden">
-        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Pick the correct answer:</p>
-        <div id="mobileMcOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <!-- Multiple Choice Options -->
+      <div id="mobileMcPanel" class="hidden space-y-2 text-left mt-3">
+        <p class="text-xs font-bold text-amber-300">Pick the correct answer:</p>
+        <div id="mobileMcOptions" class="space-y-2"></div>
       </div>
 
-      <!-- 6. Final Jeopardy Wager Panel -->
-      <div id="mobileFjWagerPanel" class="mobile-answer-panel hidden">
-        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Final Jeopardy Wager (<span id="mobileFjWagerMax">$0 max</span>):</p>
-        <input type="number" id="mobileFjWagerInput" min="0" placeholder="Enter wager amount" />
-        <button class="btn btn-primary" style="width:100%;" onclick="submitFjWager()">Lock In Wager</button>
+      <!-- Final Jeopardy Wager -->
+      <div id="mobileFjWagerPanel" class="hidden space-y-2.5 text-left mt-3">
+        <p class="text-xs font-bold text-amber-300">Final Jeopardy Wager (<span id="mobileFjWagerMax">$1000 max</span>):</p>
+        <input id="mobileFjWagerInput" type="number" min="0" placeholder="Enter wager amount"
+          class="w-full bg-indigo-950 border border-amber-400/50 rounded-xl px-4 py-3 text-base outline-none" />
+        <button onclick="submitFjWager()" class="w-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold py-3 rounded-xl">Lock In Wager</button>
       </div>
 
-      <!-- 7. Final Jeopardy Answer Panel -->
-      <div id="mobileFjAnswerPanel" class="mobile-answer-panel hidden">
-        <p class="helper-text" style="margin:0; color:var(--gold); font-weight:700;">Final Jeopardy Answer:</p>
-        <input type="text" id="mobileFjAnswerInput" placeholder="Type your final answer…" autocomplete="off" />
-        <button class="btn btn-primary" style="width:100%;" onclick="submitFjAnswer()">Submit Final Answer</button>
+      <!-- Final Jeopardy Answer -->
+      <div id="mobileFjAnswerPanel" class="hidden space-y-2.5 text-left mt-3">
+        <p class="text-xs font-bold text-amber-300">Final Jeopardy Answer:</p>
+        <input id="mobileFjAnswerInput" type="text" placeholder="Type your final answer…" autocomplete="off"
+          onkeydown="if(event.key==='Enter') submitFjAnswer()"
+          class="w-full bg-indigo-950 border border-amber-400/50 rounded-xl px-4 py-3 text-base outline-none" />
+        <button onclick="submitFjAnswer()" class="w-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold py-3 rounded-xl">Submit Final Answer</button>
       </div>
 
-      <!-- 8. Final Game Over Summary -->
-      <div id="mobileResultsPanel" class="mobile-answer-panel hidden" style="text-align:center;">
-        <h3 style="color:var(--gold); font-size:1.4rem;">Game Over!</h3>
-        <div id="mobileFinalRankText" style="font-size:1.1rem; font-weight:700;"></div>
+      <!-- Final Game Over Summary -->
+      <div id="mobileResultsPanel" class="hidden py-4">
+        <h3 class="font-display text-3xl text-amber-400 mb-1">GAME OVER!</h3>
+        <div id="mobileFinalRankText" class="text-base font-bold text-white"></div>
       </div>
 
-      <p id="mobileFeedback" class="helper-text" style="font-weight:700; margin-top:10px;"></p>
+      <p id="mobileFeedback" class="text-xs font-bold text-emerald-300 mt-3 min-h-[16px]"></p>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // PEERJS CONFIG (Explicit STUN servers for reliable WebRTC pairing)
+    // =========================================================================
     const PEER_CONFIG = {
-      debug: 2,
+      debug: 1,
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
@@ -864,7 +479,7 @@
     };
 
     // =========================================================================
-    // ARCHIVED QUESTION BANKS (Board 1 & Board 2)
+    // QUESTION BANKS (Board 1 & Board 2)
     // =========================================================================
     const BOARDS = [
       {
@@ -989,31 +604,90 @@
       }
     ];
 
+    // =========================================================================
+    // ENHANCED WEB AUDIO GAME-SHOW SOUND ENGINE
+    // =========================================================================
     let isMuted = false;
     let audioCtx = null;
-    function beep(freq, duration = 0.14, type = 'sine', gainVal = 0.09) {
-      if (isMuted) return;
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.15, type = 'sine', vol = 0.15, delay = 0, slideTo = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const start = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = gainVal;
+        osc.frequency.setValueAtTime(freq, start);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
       } catch (e) {}
     }
-    function sfxBuzz() { beep(660, 0.18, 'triangle', 0.14); }
-    function sfxCorrect() { beep(523, 0.1); setTimeout(() => beep(659, 0.1), 100); setTimeout(() => beep(784, 0.22), 200); }
-    function sfxWrong() { beep(220, 0.22, 'sawtooth', 0.1); setTimeout(() => beep(165, 0.3, 'sawtooth', 0.1), 180); }
+
+    function sfxBuzz() {
+      playTone(587.33, 0.14, 'triangle', 0.22, 0);
+      playTone(880, 0.22, 'sawtooth', 0.1, 0.04, 860);
+      playTone(1174.66, 0.18, 'sine', 0.14, 0.04);
+    }
+
+    function sfxCorrect() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        playTone(f, 0.28, 'triangle', 0.18, i * 0.075);
+        playTone(f * 2, 0.22, 'sine', 0.07, i * 0.075);
+      });
+      playTone(1046.5, 0.55, 'sine', 0.12, 0.3);
+      playTone(1318.5, 0.55, 'sine', 0.09, 0.3);
+    }
+
+    function sfxWrong() {
+      playTone(155.56, 0.28, 'sawtooth', 0.16, 0, 146.83);
+      playTone(146.83, 0.42, 'square', 0.11, 0.18, 110);
+      playTone(98, 0.45, 'sawtooth', 0.1, 0.18, 82.41);
+    }
+
+    function sfxTileOpen() {
+      playTone(320, 0.16, 'sine', 0.1, 0, 640);
+      playTone(480, 0.18, 'triangle', 0.06, 0.02, 720);
+    }
+
+    function sfxFanfare() {
+      const notes = [392, 523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        playTone(f, 0.32, 'sawtooth', 0.1, i * 0.09);
+        playTone(f, 0.36, 'triangle', 0.14, i * 0.09);
+      });
+      playTone(1046.5, 0.7, 'sine', 0.16, 0.45);
+      playTone(1567.98, 0.7, 'sine', 0.08, 0.45);
+    }
+
+    function sfxTick() {
+      playTone(1100, 0.045, 'triangle', 0.07, 0, 750);
+    }
+
     function toggleMute() {
       isMuted = !isMuted;
       document.getElementById('muteIcon').textContent = isMuted ? 'volume_off' : 'volume_up';
+      showToast(isMuted ? 'Sound muted' : 'Sound enabled', isMuted ? 'volume_off' : 'volume_up');
     }
 
+    // =========================================================================
+    // HELPERS & STATE
+    // =========================================================================
     const TIME_BUZZ = 60;
     const TIME_ANSWER = 90;
     const TIME_REVEAL = 6;
@@ -1042,6 +716,49 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    let toastTimer = null;
+    function showToast(msg, icon = 'info') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2600);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FFC107', '#00E676', '#00E5FF', '#FF5252', '#FFFFFF'];
+      const particles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        r: Math.random() * 6 + 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4 + 2.5,
+        vx: (Math.random() - 0.5) * 3.2
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        if (++frames < 190) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
     const params = new URLSearchParams(window.location.search);
     const joinParam = (params.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     const isMobileMode = Boolean(joinParam);
@@ -1062,14 +779,12 @@
     let typedIdx = 0;
     let timeLeft = 0;
     let timerTotal = 1;
-    let timerPhase = 'idle'; // 'pick' | 'buzz' | 'answer' | 'reveal' | 'fj-wager' | 'fj-answer' | 'gameover' | 'idle'
+    let timerPhase = 'idle';
     let isPaused = false;
     let gameStarted = false;
-
-    // Final Jeopardy state
-    let fjWagers = {};   // playerId -> number
-    let fjAnswers = {};  // playerId -> string
-    let fjResults = [];  // final sorted rows
+    let fjWagers = {};
+    let fjAnswers = {};
+    let fjResults = [];
 
     function getActiveBoard() { return BOARDS[boardIndex]; }
 
@@ -1084,8 +799,14 @@
 
     function selectBoard(idx) {
       boardIndex = idx;
-      document.getElementById('optBoard0').classList.toggle('selected', idx === 0);
-      document.getElementById('optBoard1').classList.toggle('selected', idx === 1);
+      const b0 = document.getElementById('optBoard0');
+      const b1 = document.getElementById('optBoard1');
+      b0.className = idx === 0
+        ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
+        : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
+      b1.className = idx === 1
+        ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-left transition'
+        : 'p-3 rounded-2xl border-2 border-white/15 bg-white/5 text-left hover:bg-white/10 transition';
       broadcastState();
     }
 
@@ -1115,7 +836,9 @@
 
       peer = new Peer(`ptt-${roomCode}`, PEER_CONFIG);
       peer.on('open', () => {
-        document.getElementById('hostStatus').textContent = 'Room ready';
+        const badge = document.getElementById('hostStatus');
+        badge.textContent = 'Room ready';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold';
       });
       peer.on('error', (err) => {
         document.getElementById('hostStatus').textContent = `Error: ${err.type || 'offline'}`;
@@ -1163,10 +886,7 @@
 
     function forceResyncAll() {
       broadcastState();
-      const btn = document.getElementById('syncBtn');
-      const oldHtml = btn.innerHTML;
-      btn.innerHTML = `<span class="material-icons-round">check</span> Synced!`;
-      setTimeout(() => { btn.innerHTML = oldHtml; }, 1400);
+      showToast('Re-synced all connected phones!', 'sync');
     }
 
     function handleHostMessage(conn, msg) {
@@ -1194,6 +914,7 @@
         renderLobbyPlayers();
         renderPodiums();
         broadcastState();
+        showToast(`${cleanName} joined!`, 'smartphone');
       }
 
       if (msg.type === 'SELECT_CLUE' && timerPhase === 'pick') {
@@ -1227,15 +948,12 @@
         const player = players.find(p => p.peerId === conn.peer);
         if (!player) return;
         const maxWager = Math.max(player.score, 1000);
-        const w = Math.max(0, Math.min(maxWager, Math.round(Number(msg.wager) || 0)));
-        fjWagers[player.id] = w;
+        fjWagers[player.id] = Math.max(0, Math.min(maxWager, Math.round(Number(msg.wager) || 0)));
         renderFjChips();
         broadcastState();
 
         if (Object.keys(fjWagers).length >= players.length) {
-          setTimeout(() => {
-            if (timerPhase === 'fj-wager') startFjAnswerPhase();
-          }, 900);
+          setTimeout(() => { if (timerPhase === 'fj-wager') startFjAnswerPhase(); }, 900);
         }
       }
 
@@ -1247,9 +965,7 @@
         broadcastState();
 
         if (Object.keys(fjAnswers).length >= players.length) {
-          setTimeout(() => {
-            if (timerPhase === 'fj-answer') finishFinalJeopardy();
-          }, 900);
+          setTimeout(() => { if (timerPhase === 'fj-answer') finishFinalJeopardy(); }, 900);
         }
       }
     }
@@ -1267,20 +983,24 @@
       document.getElementById('playerCount').textContent = players.length;
 
       if (players.length === 0) {
-        list.innerHTML = `<li class="helper-text">Waiting for players to scan the QR code and enter their names…</li>`;
+        list.innerHTML = `<li class="text-sm text-indigo-300/80 italic py-4 text-center">Waiting for players to scan the QR code and enter their names…</li>`;
         startBtn.disabled = true;
-        startBtn.innerHTML = `<span class="material-icons-round">play_arrow</span> Start Game (Waiting for Players)`;
+        startBtn.innerHTML = `<span class="material-symbols-rounded">play_arrow</span><span>Start Game (Waiting for Players)</span>`;
         return;
       }
 
       startBtn.disabled = false;
-      startBtn.innerHTML = `<span class="material-icons-round">play_arrow</span> Start Game (${players.length} Player${players.length === 1 ? '' : 's'})`;
+      startBtn.innerHTML = `<span class="material-symbols-rounded">play_arrow</span><span>Start Game (${players.length} Player${players.length === 1 ? '' : 's'})</span>`;
 
       list.innerHTML = players.map(p => `
-        <li class="player-item">
-          <div>${escapeHtml(p.name)} <span class="badge">Phone Connected</span></div>
-          <button class="btn btn-icon" style="padding:4px;" onclick="removePlayer('${p.id}')">
-            <span class="material-icons-round" style="font-size:18px;">close</span>
+        <li class="flex items-center justify-between bg-indigo-950/80 border border-white/10 rounded-xl px-3.5 py-2.5">
+          <div class="flex items-center gap-2 font-medium">
+            <span class="material-symbols-rounded text-emerald-400 text-base">smartphone</span>
+            <span>${escapeHtml(p.name)}</span>
+            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Ready</span>
+          </div>
+          <button onclick="removePlayer('${p.id}')" class="p-1 rounded-full hover:bg-white/10 text-indigo-300">
+            <span class="material-symbols-rounded text-base">close</span>
           </button>
         </li>
       `).join('');
@@ -1293,16 +1013,26 @@
         const isChooser = p.id === activeChooserId && timerPhase === 'pick';
         const isBuzzed = p.id === buzzedPlayerId;
         let statusText = '';
-        if (isBuzzed) statusText = 'BUZZED IN';
-        else if (isChooser) statusText = 'PICKING CLUE';
-        else if (timerPhase === 'fj-wager') statusText = fjWagers[p.id] !== undefined ? 'WAGER LOCKED' : 'WAGERING…';
-        else if (timerPhase === 'fj-answer') statusText = fjAnswers[p.id] !== undefined ? 'ANSWERED' : 'TYPING…';
-        else if (p.id === activeChooserId) statusText = 'LAST WINNER';
+        let borderCls = 'border-white/15';
+        if (isBuzzed) {
+          statusText = 'BUZZED IN';
+          borderCls = 'border-emerald-400 shadow-[0_0_20px_rgba(0,230,118,0.5)] -translate-y-1';
+        } else if (isChooser) {
+          statusText = 'PICKING CLUE';
+          borderCls = 'border-amber-400 shadow-[0_0_18px_rgba(255,204,0,0.4)] -translate-y-0.5';
+        } else if (timerPhase === 'fj-wager') {
+          statusText = fjWagers[p.id] !== undefined ? 'WAGER LOCKED' : 'WAGERING…';
+        } else if (timerPhase === 'fj-answer') {
+          statusText = fjAnswers[p.id] !== undefined ? 'ANSWERED' : 'TYPING…';
+        } else if (p.id === activeChooserId) {
+          statusText = 'LAST WINNER';
+        }
+        const scoreStr = p.score < 0 ? `-$${Math.abs(p.score)}` : `$${p.score}`;
         return `
-          <div class="podium-card ${isChooser ? 'active-chooser' : ''} ${isBuzzed ? 'buzzed' : ''}">
-            <div class="podium-status">${statusText}</div>
-            <div class="podium-name">${escapeHtml(p.name)}</div>
-            <div class="podium-score ${p.score < 0 ? 'neg' : ''}">${p.score < 0 ? '-$' + Math.abs(p.score) : '$' + p.score}</div>
+          <div class="bg-gradient-to-b from-[#1d275c] to-[#101638] border-2 ${borderCls} rounded-2xl px-3 py-2 text-center m3-elev-1 transition-all duration-200">
+            <div class="text-[10px] font-bold tracking-widest uppercase min-h-[14px] ${isBuzzed ? 'text-emerald-300' : isChooser ? 'text-amber-300' : 'text-indigo-300/70'}">${statusText}</div>
+            <div class="text-sm font-bold truncate">${escapeHtml(p.name)}</div>
+            <div class="font-display text-2xl leading-tight ${p.score < 0 ? 'text-rose-400' : 'text-amber-400 gold-glow'}">${scoreStr}</div>
           </div>
         `;
       }).join('');
@@ -1323,19 +1053,22 @@
       document.getElementById('gameSection').classList.remove('hidden');
       document.getElementById('podiumDock').classList.remove('hidden');
       document.getElementById('fjJumpBtn').classList.remove('hidden');
+      document.getElementById('fjJumpBtn').classList.add('inline-flex');
       document.getElementById('syncBtn').classList.remove('hidden');
+      document.getElementById('syncBtn').classList.add('inline-flex');
       document.getElementById('pauseBtn').classList.remove('hidden');
+      document.getElementById('pauseBtn').classList.add('inline-flex');
       document.getElementById('resetBtn').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.add('inline-flex');
 
+      sfxFanfare();
       renderBoard();
       renderPodiums();
       enterPickPhase();
     }
 
     function switchBoardAndReplay() {
-      boardIndex = boardIndex === 0 ? 1 : 0;
-      document.getElementById('optBoard0').classList.toggle('selected', boardIndex === 0);
-      document.getElementById('optBoard1').classList.toggle('selected', boardIndex === 1);
+      selectBoard(boardIndex === 0 ? 1 : 0);
       players.forEach(p => p.score = 0);
       startGame();
     }
@@ -1359,10 +1092,10 @@
       document.getElementById('resultsSection').classList.add('hidden');
       document.getElementById('podiumDock').classList.add('hidden');
       document.getElementById('lobbySection').classList.remove('hidden');
-      document.getElementById('fjJumpBtn').classList.add('hidden');
-      document.getElementById('syncBtn').classList.add('hidden');
-      document.getElementById('pauseBtn').classList.add('hidden');
-      document.getElementById('resetBtn').classList.add('hidden');
+      ['fjJumpBtn', 'syncBtn', 'pauseBtn', 'resetBtn'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+        document.getElementById(id).classList.remove('inline-flex');
+      });
       renderLobbyPlayers();
       broadcastState();
     }
@@ -1371,20 +1104,20 @@
       const grid = document.getElementById('boardGrid');
       const board = getActiveBoard();
       let html = '';
-      board.categories.forEach(cat => { html += `<div class="cat-cell">${escapeHtml(cat.title)}</div>`; });
+      board.categories.forEach(cat => {
+        html += `<div class="bg-gradient-to-b from-[#2b3ab5] via-[#1c2685] to-[#121963] border border-amber-300/35 rounded-xl sm:rounded-2xl p-2 sm:p-3 text-center flex items-center justify-center min-h-[58px] sm:min-h-[72px] m3-elev-2"><span class="font-display text-xs sm:text-base lg:text-lg uppercase tracking-wider leading-tight text-amber-50 drop-shadow">${escapeHtml(cat.title)}</span></div>`;
+      });
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
           const clue = board.categories[col].clues[row];
           const isUsed = usedClues.has(`${col}-${row}`);
-          html += `<button class="clue-cell ${isUsed ? 'used' : ''}" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">$${clue.value}</button>`;
+          html += `<button class="clue-tile rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[76px] lg:min-h-[86px] flex items-center justify-center font-display text-lg sm:text-3xl lg:text-4xl text-amber-300 tracking-wide gold-glow" ${isUsed ? 'disabled' : ''} onclick="openClue(${col}, ${row})">${isUsed ? '&nbsp;' : '$' + clue.value}</button>`;
         }
       }
       grid.innerHTML = html;
     }
 
-    // =========================================================================
-    // TYPEWRITER ENGINE (Freezes on early buzz-in!)
-    // =========================================================================
+    // Typewriter engine (freezes if player buzzes in early)
     function stopTypewriter() {
       if (typeInterval) clearInterval(typeInterval);
       typeInterval = null;
@@ -1419,12 +1152,18 @@
       timerPhase = phase;
       timerTotal = seconds;
       timeLeft = seconds;
+      let lastWhole = Math.ceil(seconds);
       onTick(timeLeft, timerTotal);
       broadcastState();
 
       timerInterval = setInterval(() => {
         if (isPaused) return;
         timeLeft -= 0.25;
+        const whole = Math.ceil(timeLeft);
+        if (whole !== lastWhole && whole <= 5 && whole > 0 && phase !== 'reveal') {
+          sfxTick();
+        }
+        lastWhole = whole;
         if (timeLeft <= 0) {
           timeLeft = 0;
           clearTimer();
@@ -1439,6 +1178,7 @@
     function togglePause() {
       isPaused = !isPaused;
       document.getElementById('pauseBtnLabel').textContent = isPaused ? 'Resume' : 'Pause';
+      document.getElementById('pauseIcon').textContent = isPaused ? 'play_arrow' : 'pause';
     }
 
     function enterPickPhase() {
@@ -1463,6 +1203,7 @@
       clearTimer();
       stopTypewriter();
       usedClues.add(key);
+      sfxTileOpen();
 
       const cat = getActiveBoard().categories[col];
       const clue = cat.clues[row];
@@ -1511,7 +1252,6 @@
       buzzedPlayerId = p.id;
       sfxBuzz();
 
-      // FREEZE typewriter immediately if buzzed in early!
       stopTypewriter();
       const clueEl = document.getElementById('modalClueText');
       if (currentClue && typedIdx < currentClue.q.length) {
@@ -1564,9 +1304,7 @@
     function revealAnswer(autoContinue) {
       clearTimer();
       stopTypewriter();
-      if (currentClue) {
-        document.getElementById('modalClueText').textContent = currentClue.q;
-      }
+      if (currentClue) document.getElementById('modalClueText').textContent = currentClue.q;
       document.getElementById('modalAnswerBox').classList.remove('hidden');
       document.getElementById('btnReveal').classList.add('hidden');
       document.getElementById('buzzIndicator').classList.add('hidden');
@@ -1595,15 +1333,14 @@
       enterPickPhase();
     }
 
-    // =========================================================================
-    // FINAL JEOPARDY & RESULTS PAGE
-    // =========================================================================
+    // Final Jeopardy
     function startFinalJeopardy() {
       clearTimer();
       stopTypewriter();
       fjWagers = {};
       fjAnswers = {};
       timerPhase = 'fj-wager';
+      sfxFanfare();
 
       document.getElementById('clueModal').classList.add('hidden');
       document.getElementById('gameSection').classList.add('hidden');
@@ -1624,21 +1361,18 @@
     }
 
     function renderFjChips() {
-      const container = document.getElementById('fjStatusChips');
-      container.innerHTML = players.map(p => {
+      document.getElementById('fjStatusChips').innerHTML = players.map(p => {
         const done = timerPhase === 'fj-wager'
           ? fjWagers[p.id] !== undefined
           : fjAnswers[p.id] !== undefined;
-        return `<div class="fj-chip ${done ? 'done' : ''}">${escapeHtml(p.name)}: ${done ? 'Ready' : 'Waiting…'}</div>`;
+        return `<div class="px-4 py-1.5 rounded-full text-sm font-bold ${done ? 'bg-emerald-400 text-indigo-950' : 'bg-white/15 text-indigo-100'}">${escapeHtml(p.name)}: ${done ? 'Ready' : 'Waiting…'}</div>`;
       }).join('');
       renderPodiums();
     }
 
     function startFjAnswerPhase() {
       clearTimer();
-      players.forEach(p => {
-        if (fjWagers[p.id] === undefined) fjWagers[p.id] = 0;
-      });
+      players.forEach(p => { if (fjWagers[p.id] === undefined) fjWagers[p.id] = 0; });
       const fj = getActiveBoard().finalJeopardy;
       document.getElementById('fjClueText').classList.remove('hidden');
       document.getElementById('fjRevealClueBtn').classList.add('hidden');
@@ -1646,7 +1380,6 @@
       document.getElementById('fjProgressBarWrap').classList.remove('hidden');
 
       runTypewriter(document.getElementById('fjClueText'), fj.q, 0, 5000);
-
       startTimer(
         TIME_FJ_ANSWER,
         'fj-answer',
@@ -1668,16 +1401,8 @@
         const wager = fjWagers[p.id] || 0;
         const ans = fjAnswers[p.id] || '';
         const correct = normalizeText(ans) === normalizeText(fj.a);
-        const delta = correct ? wager : -wager;
-        p.score += delta;
-        return {
-          id: p.id,
-          name: p.name,
-          score: p.score,
-          wager,
-          answer: ans || '(no answer)',
-          correct
-        };
+        p.score += correct ? wager : -wager;
+        return { id: p.id, name: p.name, score: p.score, wager, answer: ans || '(no answer)', correct };
       }).sort((a, b) => b.score - a.score);
 
       timerPhase = 'gameover';
@@ -1693,19 +1418,20 @@
       document.getElementById('fjResultSummary').textContent = `Final Jeopardy Answer: "${fj.a}"`;
 
       document.getElementById('standingsList').innerHTML = fjResults.map((r, i) => `
-        <div class="standing-row ${i === 0 ? 'first' : ''}">
-          <div class="rank-num">#${i + 1}</div>
-          <div class="standing-info">
-            <div class="standing-name">${escapeHtml(r.name)}</div>
-            <div class="standing-meta">
-              FJ Wager: $${r.wager} &bull; Answered: "${escapeHtml(r.answer)}" (${r.correct ? 'Correct' : 'Wrong'})
+        <div class="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 border ${i === 0 ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-[#141b4d]'}">
+          <div class="flex items-center gap-3">
+            <span class="font-display text-2xl text-amber-400 w-8">#${i + 1}</span>
+            <div>
+              <div class="font-bold text-lg">${escapeHtml(r.name)}</div>
+              <div class="text-xs text-indigo-200/80">FJ Wager: $${r.wager} • Answered: "${escapeHtml(r.answer)}" (${r.correct ? 'Correct' : 'Wrong'})</div>
             </div>
           </div>
-          <div class="standing-score ${r.score < 0 ? 'neg' : ''}">${r.score < 0 ? '-$' + Math.abs(r.score) : '$' + r.score}</div>
+          <div class="font-display text-2xl ${r.score < 0 ? 'text-rose-400' : 'text-amber-300'}">${r.score < 0 ? '-$' + Math.abs(r.score) : '$' + r.score}</div>
         </div>
       `).join('');
 
       sfxCorrect();
+      launchConfetti();
       broadcastState();
     }
 
@@ -1748,9 +1474,7 @@
     }
 
     function requestSync() {
-      if (hostConn && hostConn.open) {
-        hostConn.send({ type: 'REQUEST_SYNC' });
-      }
+      if (hostConn && hostConn.open) hostConn.send({ type: 'REQUEST_SYNC' });
     }
 
     function handleMobileMessage(msg) {
@@ -1761,10 +1485,7 @@
         document.getElementById('mobilePlayerLabel').textContent = myPlayer.name;
         if (msg.state) applyMobileState(msg.state);
       }
-
-      if (msg.type === 'STATE' && myPlayer) {
-        applyMobileState(msg);
-      }
+      if (msg.type === 'STATE' && myPlayer) applyMobileState(msg);
     }
 
     function applyMobileState(msg) {
@@ -1774,7 +1495,7 @@
         myPlayer.score = updated.score;
         const scEl = document.getElementById('mobileScore');
         scEl.textContent = updated.score < 0 ? `-$${Math.abs(updated.score)}` : `$${updated.score}`;
-        scEl.classList.toggle('neg', updated.score < 0);
+        scEl.className = `font-display text-4xl my-1 ${updated.score < 0 ? 'text-rose-400' : 'text-amber-400 gold-glow'}`;
       }
 
       const btn = document.getElementById('buzzerBtn');
@@ -1816,21 +1537,17 @@
         feedback.textContent = '';
       } else if (msg.timerPhase === 'fj-wager') {
         turnBanner.classList.remove('hidden');
-        turnBanner.classList.remove('watching');
         turnBanner.textContent = `Final Jeopardy: ${msg.fjCategory}`;
-        const maxW = Math.max(myPlayer.score, 1000);
-        document.getElementById('mobileFjWagerMax').textContent = `$${maxW} max`;
+        document.getElementById('mobileFjWagerMax').textContent = `$${Math.max(myPlayer.score, 1000)} max`;
         stateText.textContent = fjWagerDone ? 'Wager locked in! Waiting for others…' : 'Enter your wager below:';
       } else if (msg.timerPhase === 'fj-answer') {
         turnBanner.classList.remove('hidden');
-        turnBanner.classList.remove('watching');
         turnBanner.textContent = `Final Jeopardy: ${msg.fjCategory}`;
         stateText.textContent = fjAnswerDone ? 'Final answer submitted! Waiting for others…' : 'Read the clue on the TV and type your answer:';
       } else if (showBoard) {
         feedback.textContent = '';
         const chooser = (msg.players || []).find(p => p.id === msg.activeChooserId);
         turnBanner.classList.remove('hidden');
-        turnBanner.classList.toggle('watching', !isMyTurnToPick);
         turnBanner.textContent = isMyTurnToPick
           ? 'Your turn! Tap any category & amount below:'
           : `${chooser ? chooser.name : 'Another player'} is picking the next clue…`;
@@ -1845,22 +1562,22 @@
           stateText.textContent = 'You buzzed in first! Submit your answer:';
         } else if (!msg.gameStarted) {
           btn.disabled = true;
-          btn.classList.remove('ready');
+          btn.className = 'buzzer-btn buzzer-locked w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/25';
           btn.textContent = 'WAIT';
           stateText.textContent = 'Connected! Waiting for host to start…';
         } else if (msg.timerPhase === 'buzz' && !msg.buzzedPlayerId) {
           btn.disabled = false;
-          btn.classList.add('ready');
+          btn.className = 'buzzer-btn buzzer-ready w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/30';
           btn.textContent = 'BUZZ!';
           stateText.textContent = 'Watch the clue type in — buzz early if you know it!';
         } else if (msg.buzzedPlayerId && msg.buzzedPlayerId !== myPlayer.id) {
           btn.disabled = true;
-          btn.classList.remove('ready');
+          btn.className = 'buzzer-btn buzzer-locked w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/15';
           btn.textContent = 'LOCKED';
           stateText.textContent = 'Another player is answering…';
         } else {
           btn.disabled = true;
-          btn.classList.remove('ready');
+          btn.className = 'buzzer-btn buzzer-locked w-52 h-52 mx-auto my-5 rounded-full flex items-center justify-center font-display text-4xl tracking-wider border-4 border-white/15';
           btn.textContent = 'WAIT';
           stateText.textContent = 'Watch the main screen…';
         }
@@ -1870,13 +1587,13 @@
     function renderMobilePicker(cats, usedList, canPick) {
       const usedSet = new Set(usedList);
       document.getElementById('mobilePickerContainer').innerHTML = cats.map((cat, col) => `
-        <div class="mobile-cat-group">
-          <div class="mobile-cat-title">${escapeHtml(cat.title)}</div>
-          <div class="mobile-val-row">
+        <div class="bg-indigo-950/80 border border-white/10 rounded-xl p-2.5">
+          <div class="font-display text-sm text-amber-300 tracking-wide mb-1.5">${escapeHtml(cat.title)}</div>
+          <div class="grid grid-cols-5 gap-1.5">
             ${cat.values.map((val, row) => {
               const used = usedSet.has(`${col}-${row}`);
               const disabled = used || !canPick;
-              return `<button class="mobile-val-btn" ${disabled ? 'disabled' : ''} onclick="selectClueFromMobile(${col}, ${row})">$${val}</button>`;
+              return `<button class="py-2 rounded-lg font-display text-sm font-bold ${disabled ? 'bg-white/5 text-white/20 cursor-not-allowed' : 'bg-[#1a247a] text-amber-300 hover:bg-[#2a38a8]'}" ${disabled ? 'disabled' : ''} onclick="selectClueFromMobile(${col}, ${row})">$${val}</button>`;
             }).join('')}
           </div>
         </div>
@@ -1888,7 +1605,11 @@
     }
 
     function sendBuzz() {
-      if (hostConn && hostConn.open) hostConn.send({ type: 'BUZZ' });
+      if (hostConn && hostConn.open) {
+        if (navigator.vibrate) navigator.vibrate(70);
+        sfxBuzz();
+        hostConn.send({ type: 'BUZZ' });
+      }
     }
 
     function chooseAnswerMode(mode) {
@@ -1903,7 +1624,7 @@
         document.getElementById('mobileMcPanel').classList.remove('hidden');
         const choices = (latestState && latestState.currentClue && latestState.currentClue.choices) || [];
         document.getElementById('mobileMcOptions').innerHTML = choices.map(opt => `
-          <button class="mc-option-btn" onclick="submitMcAnswer(${JSON.stringify(opt).replace(/"/g, '&quot;')})">${escapeHtml(opt)}</button>
+          <button class="w-full p-3.5 rounded-xl border border-white/20 bg-[#1a247a] hover:bg-[#2a38a8] text-left font-semibold text-sm transition" onclick="submitMcAnswer(${JSON.stringify(opt).replace(/"/g, '&quot;')})">${escapeHtml(opt)}</button>
         `).join('');
       }
     }
@@ -1941,7 +1662,7 @@
       if (hostConn && hostConn.open) {
         hostConn.send({ type: 'FJ_ANSWER', answer: ans });
         document.getElementById('mobileFjAnswerPanel').classList.add('hidden');
-        document.getElementById('mobileFeedback').textContent = `Final answer submitted!`;
+        document.getElementById('mobileFeedback').textContent = 'Final answer submitted!';
       }
     }
   </script>
